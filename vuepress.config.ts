@@ -1,4 +1,6 @@
-import { defineUserConfig, defaultTheme } from "vuepress";
+import { defineUserConfig } from "vuepress";
+import { webpackBundler } from "@vuepress/bundler-webpack";
+import { defaultTheme } from "@vuepress/theme-default";
 import { shikiPlugin } from "@vuepress/plugin-shiki";
 
 import { sidebarEn, sidebarZh } from "./configs/sidebar/";
@@ -6,6 +8,7 @@ import { sidebarEn, sidebarZh } from "./configs/sidebar/";
 import { navbarEn, navbarZh } from "./configs/navbar/";
 
 export default defineUserConfig({
+  bundler: webpackBundler(),
   plugins: [
     shikiPlugin({
       theme: "material-theme",
