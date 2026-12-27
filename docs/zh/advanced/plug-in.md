@@ -103,6 +103,26 @@ type LifecycleHooks<CustomProps> = {
 };
 ```
 
+生命周期 bail hook（`bootstrap`/`mount`/`unmount`/`update`）可以返回导出的 `SKIP_DEFAULT_LIFECYCLE` 哨兵，接管该阶段并跳过默认生命周期函数；返回其他非 `undefined` 值仍保留历史宽松行为。
+
+```ts
+import { SKIP_DEFAULT_LIFECYCLE } from "haploid";
+
+app.lifecycle.hooks.mount.tapPromise("MyPlugin", async () => {
+  await myOwnMount();
+  return SKIP_DEFAULT_LIFECYCLE;
+});
+```
+
+`lifecycle.fns.call` 接收选项对象：
+
+```ts
+app.lifecycle.fns.call("mount", customProps, {
+  allowUndefined: true,
+  onEach: (index, total) => {},
+});
+```
+
 ### App
 
 _App_ 包含如下的可注册事件：

@@ -103,6 +103,26 @@ type LifecycleHooks<CustomProps> = {
 };
 ```
 
+Lifecycle bail hooks (`bootstrap`/`mount`/`unmount`/`update`) may return the exported `SKIP_DEFAULT_LIFECYCLE` sentinel to take over the stage and skip the default lifecycle functions. Returning any other non-undefined value keeps the historical lenient behaviour.
+
+```ts
+import { SKIP_DEFAULT_LIFECYCLE } from "haploid";
+
+app.lifecycle.hooks.mount.tapPromise("MyPlugin", async () => {
+  await myOwnMount();
+  return SKIP_DEFAULT_LIFECYCLE;
+});
+```
+
+`lifecycle.fns.call` takes an options object:
+
+```ts
+app.lifecycle.fns.call("mount", customProps, {
+  allowUndefined: true,
+  onEach: (index, total) => {},
+});
+```
+
 ### App
 
 _App_ contains the following registrable events:
