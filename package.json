@@ -21,7 +21,7 @@
     "@vuepress/plugin-shiki": "2.0.0-rc.144",
     "@vuepress/theme-default": "2.0.0-rc.144",
     "husky": "^8.0.3",
-    "is-ci": "^3.0.1",
+    "is-ci": "^4.1.0",
     "lint-staged": "^15.1.0",
     "prettier": "^3.1.0",
     "vuepress": "2.0.0-rc.33"
