@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 /**
  * Convert VuePress container syntax to Starlight Asides.
@@ -61,10 +62,6 @@ function main(argv) {
     }
 }
 
-if (process.argv[1] && import.meta.url === `file://${pathToFileUrl(process.argv[1])}`) {
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
     main(process.argv);
-}
-
-function pathToFileUrl(file) {
-    return `file://${path.resolve(file)}`;
 }
