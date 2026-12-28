@@ -1,0 +1,29 @@
+---
+title: Haploid
+description: 高并发、多实例的微前端框架，兼容 single-spa 生命周期。
+template: splash
+hero:
+  tagline: 为并行调度、可取消导航与确定性超时而生。
+  actions:
+    - text: 快速上手
+      link: /zh/guide/getting-started
+      icon: right-arrow
+      variant: primary
+    - text: 从 single-spa 迁移
+      link: /zh/guide/migration-from-single-spa
+      icon: external
+features:
+  - title: 并发调度
+    description: 唯一激活代际仲裁，过期请求让位，拒绝串行队列。
+    icon: rocket
+  - title: 确定性超时
+    description: 分阶段时间预算与显式恢复钩子，失败可见、可恢复。
+    icon: clock
+  - title: 保活与预载
+    description: 挂起而非卸载、空闲预加载、路由死循环检测。
+    icon: refresh
+---
+
+Haploid 是一个面向**高并发、多实例**场景的微前端框架：同一页面可以并行运行多个互相嵌套的应用实例，导航可取消、可仲裁，失败可诊断、可恢复。
+
+本指南与进阶文档覆盖接入、原理、插件与运维；更新日志与 API 速查见顶部导航。
