@@ -1,0 +1,34 @@
+---
+title: Destroy instances
+description: When a container must go away — async destroy semantics and cleanup guarantees.
+---
+
+Instance destruction is container destruction. It exists for the common case where the micro-frontend coexists with an existing router (vue-router/react-router): when the page hosting the micro-frontend unmounts, the instance must be cleaned up or it leaks.
+
+Typical resources that need release:
+
+- event bindings exclusive to the sub-app are duplicated on re-initialisation;
+- unfinished async work keeps touching the page (global popups, timers).
+
+## Call it at the right time
+
+```ts
+import { onBeforeUnmount } from "vue";
+
+onBeforeUnmount(() => {
+  container.destroy();
+});
+```
+
+## It is asynchronous
+
+`destroy()` waits for the apps to actually settle before resolving. Track it through events:
+
+```ts
+container.on("destroying", () => {});
+container.on("destroyed", () => {});
+```
+
+Why asynchronous: the sub-app's `unmount` may itself be async, and haploid must also wait for in-flight side effects. If the app is bootstrapping, its bootstrap is assumed side-effect free and does **not** need to finish; if it is mounting, haploid interrupts as early as possible and waits for the mount to settle before unmounting.
+
+Once destroyed, the container refuses new registrations and no longer reacts to routing.

@@ -1,0 +1,33 @@
+---
+title: Nested instances
+description: Containers inside sub-applications: multi-instance nesting and version decoupling.
+---
+
+import { Aside } from "@astrojs/starlight/components";
+
+Nesting instances means nesting containers. The precondition is that containers are **destroyable** (see [Destroy instances](/advanced/destroy)) — a nested container lives and dies with its host page.
+
+```ts
+// host application
+const container = new RouterContainer({ name: "app", root: "#app" });
+container.registerApp({ name: "foo", activeWhen: "/foo", lifecycle });
+
+// inside sub-application foo
+const subContainer = new RouterContainer({ name: "foo", root: "#foo" });
+subContainer.registerApp({ name: "foo-about", activeWhen: "/foo/about" }); // must live under /foo
+
+onBeforeUnmount(() => subContainer.destroy());
+```
+
+Two router-driven containers behave like parent/child routes of vue-router/react-router — except neither knows about the other, which is inherent to the architecture.
+
+## Multiple copies of haploid are fine
+
+In real projects the host and sub-apps are often independent repositories built and released separately, frequently on different domains. Importing haploid independently in each produces multiple copies in one page. haploid is designed to tolerate this: each copy owns its containers, and they can even run different versions.
+
+<Aside type="caution">
+  Different versions may become incompatible over time. haploid detects
+  conflicts where they matter (the global router singleton refuses incompatible
+  versions); keep host and sub-apps on the same or adjacent versions whenever
+  possible — see ADR-0008.
+</Aside>

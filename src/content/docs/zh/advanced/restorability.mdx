@@ -1,0 +1,43 @@
+---
+title: 可恢复性
+description: 限制并发、重试失败，尽量减少用户刷新页面的需要。
+---
+
+haploid 致力于保持页面稳定：限制同时加载的应用数量，并在安全处重试失败。
+
+## 限制并发加载
+
+触发加载的因素有二：用户导航，以及[预加载](/zh/guide/preload)。ESM 让子应用的 CSS/JS 分块更细，单次 `load` 可能产生大量并发请求；并发过高会拖累性能并提高出错概率。
+
+用容器参数 `maxLoadConcurrency`（默认 **4**）控制——它作用于**整个页面**而非单个容器：
+
+```html
+<head>
+  <script>
+    var __HAPLOID_MAX_LOAD_CONCURRENCY__ = 4;
+  </script>
+</head>
+```
+
+以第一个容器的取值为准；同页多个实例应共享同一预算。
+
+## 重试入口请求
+
+`entry` 使用对象形式并指定 `retries`：
+
+```ts
+container.registerApp({
+  name: "foo",
+  entry: { url: "https://foo.com/entry", retries: 3 },
+  activeWhen: "/foo",
+  lifecycle,
+});
+```
+
+## 重试资源请求
+
+对 CSS/JS 资源，可调 `maxLoadRetryTimes`（默认 2）与 `loadRetryTimeout`（默认 6000）。
+
+## 失败态
+
+阶段持续失败会让应用进入 `SKIP_BECAUSE_BROKEN`，拒绝再次启动（见[超时与恢复](/zh/advanced/timeouts)与 ADR-0010）。恢复方式是销毁后重新注册或重建容器；错误通过 `loaderror` / `starterror` 事件暴露。
