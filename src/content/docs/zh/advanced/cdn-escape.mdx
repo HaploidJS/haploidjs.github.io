@@ -1,0 +1,55 @@
+---
+title: CDN 调度
+description: "用 urlRewrite 在运行时切换 CDN 域名，以及沙箱场景下的 public path 配置。"
+---
+
+**CDN 调度**指动态切换承载静态资源的 CDN 域名，以应对突发故障并实现负载均衡。
+
+最简单的服务端实现是把 HTML 中引用静态资源的域名做文本替换。为应对增量下载，JS 也需要知道新域名，常见做法是在 HTML 内联变量：
+
+```html
+<script>
+  var __cdn_prefix = "//original-cdn-domain-to-replace.com";
+</script>
+```
+
+在微前端下，haploid 为每个子应用提供唯一开关：`urlRewrite`。
+
+```ts
+container.registerApp({
+  name: "foo",
+  entry: "https://foo.com/entry",
+  activeWhen: "/foo",
+  urlRewrite: (url) =>
+    url.replace("//original-cdn-domain-to-replace.com", "//replacement.com"),
+  lifecycle,
+});
+```
+
+## 让子应用感知前缀
+
+未开启沙箱时直接读取全局：
+
+```js
+// set-public-path.js
+__webpack_public_path__ = window.__cdn_prefix + "/static/";
+```
+
+开启沙箱时，要么显式放行 `__cdn_prefix`，要么注入为环境变量：
+
+```ts
+container.registerApp({
+  name: "foo",
+  entry: "https://foo.com/entry",
+  activeWhen: "/foo",
+  urlRewrite: (url) =>
+    url.replace("//original-cdn-domain-to-replace.com", "//replacement.com"),
+  escapeVariables: ["__cdn_prefix"],
+  envVariables: { __CDN_DOMAIN__: window.__cdn_prefix },
+  lifecycle,
+});
+```
+
+```js
+__webpack_public_path__ = __CDN_DOMAIN__ + "/static/";
+```

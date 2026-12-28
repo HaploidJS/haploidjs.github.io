@@ -387,3 +387,6 @@ cypress/downloads
 
 
 ./docs/.vuepress/dist
+################################ Starlight ##############################
+.astro/
+.superpowers/

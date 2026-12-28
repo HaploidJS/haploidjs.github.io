@@ -1,0 +1,43 @@
+---
+title: Restorability
+description: Bounding concurrency and retrying failures so users rarely need to refresh.
+---
+
+haploid works to keep the page stable: limit how many apps load at once, and retry failed loads where it is safe.
+
+## Bound concurrent loads
+
+Two things trigger a load: user navigation, and [preloading](/guide/preload). With ESM, sub-apps ship finer-grained CSS/JS chunks, so a single `load` can produce a burst of requests. Too much concurrency hurts performance and raises error rates.
+
+Use the container option `maxLoadConcurrency` (default **4**) — it applies page-wide, not per container:
+
+```html
+<head>
+  <script>
+    var __HAPLOID_MAX_LOAD_CONCURRENCY__ = 4;
+  </script>
+</head>
+```
+
+The first container's value wins; share the same budget across instances on a page.
+
+## Retry the entry request
+
+Give `entry` an object form with `retries`:
+
+```ts
+container.registerApp({
+  name: "foo",
+  entry: { url: "https://foo.com/entry", retries: 3 },
+  activeWhen: "/foo",
+  lifecycle,
+});
+```
+
+## Retry resource requests
+
+For CSS/JS resources, tune `maxLoadRetryTimes` (default 2) and `loadRetryTimeout` (default 6000 ms).
+
+## Failure state
+
+If a stage keeps failing, the app enters `SKIP_BECAUSE_BROKEN`, which refuses to restart (see [Timeouts](/advanced/timeouts) and ADR-0010). Recover by destroying and re-registering, or rebuilding the container — errors stay visible on `loaderror` / `starterror`.

@@ -2,12 +2,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { P1_REDIRECTS } from './generate-redirects.mjs';
+import { LEGACY_REDIRECTS, findMissingRedirectPages } from './generate-redirects.mjs';
 
 /**
- * P1 acceptance checks for the Starlight site:
+ * Acceptance checks for the Starlight site:
  *
- * 1. Every legacy redirect declared by generate-redirects has its page.
+ * 1. Every legacy URL is usable: it either has a redirect page or its clean
+ *    target already exists in the build.
  * 2. English and Chinese content pages stay in lockstep: any non-landing page
  *    present in one locale must exist in the other (landings are exempt).
  * 3. The Pagefind search index was produced by the build.
@@ -54,26 +55,15 @@ function parityKeys(pages) {
     );
 }
 
+/**
+ * Generated, language-neutral pages (English-only by design, ADR-0004 decision).
+ */
+const LANGUAGE_NEUTRAL_PAGES = new Set(['/changelog', '/api']);
+
 export function findProblems(distDir) {
     const problems = [];
 
-    for (const { from, to } of P1_REDIRECTS) {
-        let relative = from.replace(/^\/+/, '');
-
-        if (relative.endsWith('/')) {
-            relative += 'index.html';
-        }
-
-        if (fs.existsSync(path.join(publicDir, relative))) {
-            continue;
-        }
-
-        // Legal skip: the clean URL already has a real page, so emitting the
-        // legacy .html file would shadow it on GitHub Pages.
-        if (fs.existsSync(path.join(distDir, `${to.replace(/^\/+/, '')}/index.html`))) {
-            continue;
-        }
-
+    for (const from of findMissingRedirectPages(LEGACY_REDIRECTS, publicDir, distDir)) {
         problems.push(`missing redirect page for ${from}`);
     }
 
@@ -81,8 +71,12 @@ export function findProblems(distDir) {
     // Chinese locale landings live at /zh/index and are exempt from parity.
     const chinese = listPages(path.join(docsDir, 'zh')).filter(page => page !== '/index');
 
-    const englishKeys = parityKeys(english);
-    const chineseKeys = parityKeys(chinese.map(page => `/zh${page}`));
+    const englishKeys = new Set(Array.from(parityKeys(english)).filter(page => !LANGUAGE_NEUTRAL_PAGES.has(page)));
+    const chineseKeys = new Set(
+        Array.from(parityKeys(chinese.map(page => `/zh${page}`))).filter(
+            page => !LANGUAGE_NEUTRAL_PAGES.has(page.replace(/^\/zh/, ''))
+        )
+    );
 
     for (const page of [...englishKeys].sort()) {
         if (!chineseKeys.has(`/zh${page}`)) {
@@ -101,8 +95,9 @@ export function findProblems(distDir) {
     }
 
     // Redirect targets must really exist in the built site.
-    for (const { to } of P1_REDIRECTS) {
-        const target = path.join(distDir, `${to.replace(/^\/+/, '')}/index.html`);
+    for (const { to } of LEGACY_REDIRECTS) {
+        const pathname = to.split('#')[0];
+        const target = path.join(distDir, `${pathname.replace(/^\/+/, '')}/index.html`);
 
         if (!fs.existsSync(target)) {
             problems.push(`redirect target does not exist in the build: ${to}`);

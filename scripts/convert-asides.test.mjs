@@ -44,3 +44,29 @@ test('keeps nested markdown and multiple asides intact', () => {
     assert.match(output, /<Aside type="note" title="One">\n- a\n- b\n<\/Aside>/);
     assert.match(output, /<Aside type="note" title="Two">\n> quote\n<\/Aside>/);
 });
+
+test('escapes double quotes inside titles', () => {
+    const output = convertAsides('::: tip Say "hi"\nbody\n:::\n');
+
+    assert.match(output, /title="Say &quot;hi&quot;"/);
+});
+
+test('keeps nested blocks and multiple asides in order', () => {
+    const input = [
+        '::: note One',
+        '```ts',
+        'const a = 1;',
+        '```',
+        ':::',
+        '',
+        '::: danger Two',
+        'second',
+        ':::',
+        '',
+    ].join('\n');
+
+    const output = convertAsides(input);
+
+    assert.match(output, /<Aside type="note" title="One">\n```ts\nconst a = 1;\n```\n<\/Aside>/);
+    assert.match(output, /<Aside type="danger" title="Two">\nsecond\n<\/Aside>/);
+});

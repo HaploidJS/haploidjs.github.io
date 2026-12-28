@@ -1,0 +1,31 @@
+---
+title: 路由死循环检测
+description: 防御 history push/replace 风暴与误配置导致的跳转死循环。
+---
+
+路由循环通常源于错误的跳转配置。浏览器会拦截地址栏的死循环，而通过 `history.pushState/replaceState` 造成的死循环会导致 JS 调用栈溢出。
+
+haploid 以启发式方式检测：统计最近 1 秒内程序化 `pushState`/`replaceState` 的次数，满足任一条件即判定为路由异常：
+
+- 1 秒内跳转超过 **50** 次；
+- 1 秒内跳转到**同一路径**超过 **20** 次。
+
+## 监听检测事件
+
+```ts
+import { getUniversalRouter } from "haploid";
+
+getUniversalRouter().on("deadloopdetect", () => {
+  console.warn("routing loop detected");
+});
+```
+
+## 关闭检测
+
+路由模块是跨实例的全局单例（多实例支持的前提之一），因此开关是全局的：
+
+```ts
+window.__HAPLOID_DISABLE_DEADLOOP_DETECT__ = true;
+```
+
+> **注意**：关闭后，误配置的跳转将不再被拦截，宿主需要自备防护。

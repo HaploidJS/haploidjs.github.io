@@ -1,7 +1,8 @@
 node_modules
 .github
-docs/.vuepress/.cache
-docs/.vuepress/.temp
-docs/.vuepress/dist
+.astro
+dist
+pagefind
 package.json
 package-lock.json
+scripts/vendor

@@ -1,0 +1,46 @@
+---
+title: Resource fetching
+description: "Request options for entry and static resources, per app or per resource type."
+---
+
+The host usually loads a sub-app in two serial stages, each with its own request parameters.
+
+## Entry
+
+Use `entry.requestInit`:
+
+```ts
+container.registerApp({
+  name: "foo",
+  entry: {
+    url: "https://foo.com/entry",
+    requestInit: { credentials: "include" } as RequestInit,
+  },
+  activeWhen: "/foo",
+  lifecycle,
+});
+```
+
+## Static resources
+
+Use `fetchResourceOptions` for scripts/styles:
+
+```ts
+container.registerApp({
+  name: "foo",
+  entry: "https://foo.com/entry",
+  activeWhen: "/foo",
+  lifecycle,
+  fetchResourceOptions: { credentials: "include" } as RequestInit,
+});
+```
+
+Or decide per URL:
+
+```ts
+fetchResourceOptions: (src: string): RequestInit => ({
+    credentials: src.startsWith('https://cdn.example.com') ? 'omit' : 'include',
+}),
+```
+
+Retries are covered separately by [restorability](/advanced/restorability).

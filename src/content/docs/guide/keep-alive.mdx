@@ -1,0 +1,61 @@
+---
+title: Keep-alive
+description: "Hide instead of unmount: suspend/resume semantics and DOM retention options."
+---
+
+import { Aside } from "@astrojs/starlight/components";
+
+Like Vue's `<KeepAlive>`, haploid can cut between routes without destroying the sub-application DOM. Opt in with `keepAlive`:
+
+```ts
+type KeepAlive =
+  | boolean
+  | {
+      useHiddenAttribute?: boolean;
+      useHiddenClass?: string;
+      detachDOM?: boolean;
+    };
+
+container.registerApp({
+  name: "foo",
+  entry: "https://foo.com/entry",
+  activeWhen: "/foo",
+  keepAlive: { useHiddenAttribute: true },
+});
+```
+
+| Configuration              | Effect while hidden                             |
+| -------------------------- | ----------------------------------------------- |
+| `useHiddenAttribute: true` | Adds the `hidden` attribute to the root element |
+| `useHiddenClass: 'name'`   | Adds the CSS class to the root element          |
+| `detachDOM: true`          | Removes the root element from its parent        |
+| `true` (i.e. `{}`)         | Falls back to the default                       |
+| default                    | Hides via `style.display = 'none'`              |
+
+## suspend / resume
+
+Kept-alive apps can declare two extra lifecycle functions:
+
+```ts
+lifecycle: {
+    async suspend() {
+        /* stop timers, release expensive resources */
+    },
+    async resume() {
+        /* re-bind what suspend released */
+    },
+    async mount({ domElement }) { /* ... */ },
+    async unmount() { /* full teardown, only on destroy */ },
+}
+```
+
+`suspend`/`resume` run on every hide/show cycle; `unmount` still means “this instance is going away”.
+
+<Aside type="caution">
+  A hidden app is still alive: it keeps reacting to global events such as
+  `popstate`. Unsubscribe from global listeners in `suspend` when necessary —
+  this is easy to overlook and can make kept-alive apps interfere with each
+  other.
+</Aside>
+
+Keep-alive interacts with [preloading](/guide/preload): resuming a kept-alive app is cheaper than remounting, and preloading can warm an app before its first mount.

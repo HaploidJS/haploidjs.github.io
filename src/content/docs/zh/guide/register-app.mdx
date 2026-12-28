@@ -21,6 +21,16 @@ interface AppAPI<AdditionalOptions, CustomProps> {
     listener: (event: AppEvent[T]) => unknown,
     context?: unknown,
   ) => this;
+  readonly once: <T extends keyof AppEvent>(
+    event: T,
+    listener: (event: AppEvent[T]) => unknown,
+    context?: unknown,
+  ) => this;
+  readonly off: <T extends keyof AppEvent>(
+    event: T,
+    listener: (event: AppEvent[T]) => unknown,
+    context?: unknown,
+  ) => this;
   lifecycle: LifecycleAPI<CustomProps>;
   options: AppOptions<CustomProps> & AdditionalOptions;
   isUnloaded: boolean;
@@ -92,16 +102,16 @@ entry: () => fetchEntry().then((url) => url);
 
 ## 常用选项
 
-| 选项                                          | 用途                                          |
-| --------------------------------------------- | --------------------------------------------- |
-| `name`                                        | 唯一注册名                                    |
-| `activeWhen`                                  | `RouterContainer` 的路由匹配                  |
-| `customProps`                                 | 注入生命周期函数的 props                      |
-| `preload` / `preloadDelay`                    | 空闲预加载（指南 P2 补充）                    |
-| `keepAlive`                                   | 挂起而非卸载（指南 P2 补充）                  |
-| `sandbox`                                     | 应用 window 的沙箱策略                        |
-| `ignoreAsset`                                 | 过滤命中资源的谓词                            |
-| `ignoreUnmountFailure`                        | 容忍卸载失败                                  |
-| `presetHeadHTML` / `presetBodyHTML` / `title` | 宿主 DOM 脚手架                               |
-| `timeouts`                                    | 分阶段预算（见[超时](/zh/advanced/timeouts)） |
-| `maxLoadRetryTimes`                           | 加载重试预算                                  |
+| 选项                                          | 用途                                           |
+| --------------------------------------------- | ---------------------------------------------- |
+| `name`                                        | 唯一注册名                                     |
+| `activeWhen`                                  | `RouterContainer` 的路由匹配                   |
+| `customProps`                                 | 注入生命周期函数的 props                       |
+| `preload` / `preloadDelay`                    | 空闲预加载（见[预加载](/zh/guide/preload)）    |
+| `keepAlive`                                   | 挂起而非卸载（见[保活](/zh/guide/keep-alive)） |
+| `sandbox`                                     | 应用 window 的沙箱策略                         |
+| `ignoreAsset`                                 | 过滤命中资源的谓词                             |
+| `ignoreUnmountFailure`                        | 容忍卸载失败                                   |
+| `presetHeadHTML` / `presetBodyHTML` / `title` | 宿主 DOM 脚手架                                |
+| `timeouts`                                    | 分阶段预算（见[超时](/zh/advanced/timeouts)）  |
+| `maxLoadRetryTimes`                           | 加载重试预算                                   |

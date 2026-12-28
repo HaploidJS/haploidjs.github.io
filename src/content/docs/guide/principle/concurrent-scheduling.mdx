@@ -1,0 +1,49 @@
+---
+title: Concurrent scheduling
+description: "The directive model behind haploid's parallelism: instructions, side-effect intervals and interruptible stages."
+---
+
+import { Aside } from "@astrojs/starlight/components";
+
+haploid is designed from the ground up for **concurrent scheduling**. Everything that controls loading and unloading — clicking a link, a browser back/forward — is an **instruction**, and every instruction is processed asynchronously.
+
+## Why scheduling exists
+
+Sub-applications load and unload asynchronously, so the system must decide _when_ each instruction runs, _which_ are obsolete, and _when_ two instructions may run in parallel. A naive rule ("wait for the previous app to unmount before loading the next") serializes everything, which is exactly the single-queue bottleneck of classic frameworks.
+
+Instructions compete for shared resources (a mount point in the DOM, the address bar, localStorage). When two instructions touch the same resource they are **mutually exclusive**.
+
+## Interruptible instructions
+
+haploid uses a **side-effect interval** model: instructions are not fully exclusive, but each has an interval during which its side effects are live. Only one instruction may be inside that interval; outside it, another instruction can start immediately.
+
+```
+plan A: start ──────────────────────► stop        (serial: 10.5s)
+plan B: start ──╳(interrupt) stop ─────────────►   (6.75s)
+```
+
+Concretely:
+
+- one sub-app's `bootstrap` never blocks another app's lifecycle (bootstrap is assumed side-effect free);
+- consecutive `load`/`unload` on the _same_ app collapse instead of both running;
+- `load`/`update` can be interrupted mid-flight by a newer instruction (see the safe mode guide).
+
+## Instructions and lifecycles
+
+The sub-app lifecycles (`bootstrap`, `mount`, `unmount`, `update`) map onto four schedulable instructions:
+
+```text
+start  => bootstrap + mount
+stop   => unmount
+update => update
+unload => unmount (and destroy)
+```
+
+Because `start` no longer waits for a `stop` issued while it was bootstrapping, responses stay fast even under rapid navigation.
+
+<Aside type="note">
+  Concurrency reduces the granularity of instructions to expose more
+  parallelism. The trade-off: instructions are more coupled — adding a new
+  instruction means re-checking its relations with all existing ones (ADR-0002,
+  ADR-0003).
+</Aside>
