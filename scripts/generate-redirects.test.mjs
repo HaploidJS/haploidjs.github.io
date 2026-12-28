@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { generateRedirectPage, writeRedirects } from './generate-redirects.mjs';
+import { generateRedirectPage, writeRedirects, P1_REDIRECTS } from './generate-redirects.mjs';
 
 /**
  * The `existingTargets` set contains clean URLs that already have a real page
@@ -62,4 +62,24 @@ test('keeps redirects whose target is not a live page yet', () => {
     assert.ok(fs.existsSync(path.join(outDir, 'guide/preload.html')));
 
     fs.rmSync(outDir, { recursive: true, force: true });
+});
+
+test('covers the merged sandbox pages with section anchors', () => {
+    const froms = P1_REDIRECTS.map(mapping => mapping.from);
+
+    for (const legacy of [
+        '/guide/sandbox.html',
+        '/guide/sandbox/js-evalation.html',
+        '/guide/sandbox/dom-visit.html',
+        '/guide/sandbox/env-proxy.html',
+        '/guide/sandbox/events.html',
+        '/zh/guide/sandbox.html',
+        '/zh/guide/sandbox/events.html',
+    ]) {
+        assert.ok(froms.includes(legacy), `missing redirect for ${legacy}`);
+    }
+
+    const events = P1_REDIRECTS.find(mapping => mapping.from === '/guide/sandbox/events.html');
+
+    assert.equal(events.to, '/guide/sandbox#local-events');
 });

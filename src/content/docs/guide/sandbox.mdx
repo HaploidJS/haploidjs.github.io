@@ -1,0 +1,128 @@
+---
+title: JS Sandbox
+description: The sandbox option: JS evaluation, DOM access, environment proxy and local events.
+---
+
+import { Aside } from "@astrojs/starlight/components";
+
+The sandbox gives sub-applications an isolated window/document. It is opt-in via the `sandbox` option:
+
+```ts
+container.registerApp({
+  name: "foo",
+  entry: "https://foo.com/entry",
+  activeWhen: "/foo",
+  sandbox: true,
+});
+```
+
+Or with details:
+
+```ts
+container.registerApp({
+  name: "foo",
+  entry: "https://foo.com/entry",
+  activeWhen: "/foo",
+  sandbox: {
+    escapeVariables: [],
+    escapeWindowEvents: [],
+    autoWindowEvents: ["load"],
+    patches: {
+      fetch: true,
+      XMLHttpRequest: true,
+    },
+  },
+});
+```
+
+<Aside type="caution">
+  The sandbox does **not** work for ESM-format entries.
+</Aside>
+
+## JS execution
+
+With the sandbox on, reads and writes of window properties stay inside it:
+
+```ts
+window.foo = 1;
+Reflect.defineProperty(window, "bar", { value: 2 });
+delete window.baz;
+```
+
+Document properties are protected as well. Success still depends on the original descriptor — a non-writable property keeps failing.
+
+<Aside type="warning">
+  Globals other than `window`/`document` (e.g. `navigator`) are not sandboxed.
+</Aside>
+
+Use `escapeVariables` to let selected names reach the real window/document:
+
+```ts
+sandbox: {
+  escapeVariables: ["__GLOBAL_BASE"];
+}
+```
+
+Redefining an escaped variable can make previously readable properties unreadable — treat escaping as an explicit trust decision.
+
+Inside the sandbox, only a fixed set of globals (`self`, `top`, `parent`, `globalThis`, `document`, `location`, event APIs, timers…) keep working without a prefix; everything else should be accessed through `window`/`globalThis`.
+
+## DOM access
+
+Every sub-application renders into a simulated structure:
+
+```html
+<haploid-html class="haploid-html">
+  <haploid-head class="haploid-head"
+    ><haploid-title></haploid-title
+  ></haploid-head>
+  <haploid-body class="haploid-body"></haploid-body>
+</haploid-html>
+```
+
+`enableHtmlPretending` / `enableHeadPretending` / `enableBodyPretending` / `enableTitlePretending` make the corresponding `<haploid-*>` elements behave like native `html/head/body/title` (tagName, constructor, prototype chain).
+
+<Aside type="danger">
+  Pretending changes `parentElement` to `null` for the root element — logic that
+  walks up the tree can break or leak into the real document. Prefer preset HTML
+  over pretending when you only need content.
+</Aside>
+
+Use `presetHeadHTML` / `presetBodyHTML` to inject scaffolding:
+
+```ts
+container.registerApp({
+  presetHeadHTML: '<meta name="keywords" content="">',
+  presetBodyHTML: "<article><main></main></article>",
+});
+```
+
+Selectors (`getElementById`, `querySelector`, …) are scoped to the app's own `<haploid-html>` subtree. `createElement('script'|'link')` produces elements that download and apply automatically.
+
+## Environment proxy
+
+The sandbox wraps window/document in proxies with custom behaviour:
+
+| Area                                       | Behaviour                                                                       |
+| ------------------------------------------ | ------------------------------------------------------------------------------- |
+| `addEventListener` / `removeEventListener` | Routing listeners are removed automatically on exit                             |
+| `dispatchEvent`                            | Stays inside unless declared in `escapeWindowEvents` / `escapeDocumentEvents`   |
+| `self` / `window` / `globalThis`           | Return the proxy; `top` / `parent` return real values when a parent exists      |
+| `location`                                 | Real object (context constraint)                                                |
+| `localStorage`                             | Keys prefixed with the app name when `patches.localStorage` is on               |
+| timers, XHR, MutationObserver, rAF, fetch  | Auto-cleared/aborted/cancelled on exit when the matching `patches.*` is enabled |
+
+## Local events
+
+Events are captured and re-dispatched locally: `stopPropagation`, `stopImmediatePropagation`, `preventDefault`, `eventPhase`, `target`, `currentTarget` all behave normally.
+
+```ts
+document.addEventListener("click", onClick, true); // capture works
+document.removeEventListener("click", onClick); // capture mismatch: no-op
+```
+
+Events dispatched inside stay inside by default. Declare names in `escapeDocumentEvents` / `escapeWindowEvents` to let them reach the outside (outside-to-inside always works).
+
+Listeners registered via `addEventListener` — including those converted from `on<event>` assignments — are removed when the sandbox exits.
+
+Because sub-apps load late they often miss page-level events. Use `autoDocumentEvents` / `autoWindowEvents` to have haploid replay compensated events such as `load`, `DOMContentLoaded`, `beforeunload` after activation.

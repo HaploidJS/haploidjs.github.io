@@ -22,6 +22,17 @@ export const P1_REDIRECTS = [
     { from: '/zh/guide/register-app.html', to: '/zh/guide/register-app' },
     { from: '/advanced/timeouts.html', to: '/advanced/timeouts' },
     { from: '/zh/advanced/timeouts.html', to: '/zh/advanced/timeouts' },
+    // Legacy sandbox pages merged into one page; the anchors point at sections.
+    { from: '/guide/sandbox.html', to: '/guide/sandbox' },
+    { from: '/guide/sandbox/js-evalation.html', to: '/guide/sandbox#js-execution' },
+    { from: '/guide/sandbox/dom-visit.html', to: '/guide/sandbox#dom-access' },
+    { from: '/guide/sandbox/env-proxy.html', to: '/guide/sandbox#environment-proxy' },
+    { from: '/guide/sandbox/events.html', to: '/guide/sandbox#local-events' },
+    { from: '/zh/guide/sandbox.html', to: '/zh/guide/sandbox' },
+    { from: '/zh/guide/sandbox/js-evalation.html', to: '/zh/guide/sandbox#js-%E6%89%A7%E8%A1%8C' },
+    { from: '/zh/guide/sandbox/dom-visit.html', to: '/zh/guide/sandbox#dom-%E8%AE%BF%E9%97%AE' },
+    { from: '/zh/guide/sandbox/env-proxy.html', to: '/zh/guide/sandbox#%E7%8E%AF%E5%A2%83%E4%BB%A3%E7%90%86' },
+    { from: '/zh/guide/sandbox/events.html', to: '/zh/guide/sandbox#%E6%9C%AC%E5%9C%B0%E4%BA%8B%E4%BB%B6' },
 ];
 
 export function generateRedirectPage(target) {
