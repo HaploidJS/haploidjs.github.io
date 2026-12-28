@@ -11,6 +11,7 @@ export default new Map([
 ["src/content/docs/guide/principle/concurrent-scheduling.mdx", () => import("astro:content-layer-deferred-module?astro%3Acontent-layer-deferred-module=&fileName=src%2Fcontent%2Fdocs%2Fguide%2Fprinciple%2Fconcurrent-scheduling.mdx&astroContentModuleFlag=true")],
 ["src/content/docs/guide/register-app.mdx", () => import("astro:content-layer-deferred-module?astro%3Acontent-layer-deferred-module=&fileName=src%2Fcontent%2Fdocs%2Fguide%2Fregister-app.mdx&astroContentModuleFlag=true")],
 ["src/content/docs/guide/router-dead-loop-detect.mdx", () => import("astro:content-layer-deferred-module?astro%3Acontent-layer-deferred-module=&fileName=src%2Fcontent%2Fdocs%2Fguide%2Frouter-dead-loop-detect.mdx&astroContentModuleFlag=true")],
+["src/content/docs/guide/sandbox.mdx", () => import("astro:content-layer-deferred-module?astro%3Acontent-layer-deferred-module=&fileName=src%2Fcontent%2Fdocs%2Fguide%2Fsandbox.mdx&astroContentModuleFlag=true")],
 ["src/content/docs/zh/advanced/timeouts.mdx", () => import("astro:content-layer-deferred-module?astro%3Acontent-layer-deferred-module=&fileName=src%2Fcontent%2Fdocs%2Fzh%2Fadvanced%2Ftimeouts.mdx&astroContentModuleFlag=true")],
 ["src/content/docs/zh/guide/async-navigation-cancelation.mdx", () => import("astro:content-layer-deferred-module?astro%3Acontent-layer-deferred-module=&fileName=src%2Fcontent%2Fdocs%2Fzh%2Fguide%2Fasync-navigation-cancelation.mdx&astroContentModuleFlag=true")],
 ["src/content/docs/zh/guide/getting-started.mdx", () => import("astro:content-layer-deferred-module?astro%3Acontent-layer-deferred-module=&fileName=src%2Fcontent%2Fdocs%2Fzh%2Fguide%2Fgetting-started.mdx&astroContentModuleFlag=true")],
@@ -20,5 +21,6 @@ export default new Map([
 ["src/content/docs/zh/guide/principle/concurrent-scheduling.mdx", () => import("astro:content-layer-deferred-module?astro%3Acontent-layer-deferred-module=&fileName=src%2Fcontent%2Fdocs%2Fzh%2Fguide%2Fprinciple%2Fconcurrent-scheduling.mdx&astroContentModuleFlag=true")],
 ["src/content/docs/zh/guide/register-app.mdx", () => import("astro:content-layer-deferred-module?astro%3Acontent-layer-deferred-module=&fileName=src%2Fcontent%2Fdocs%2Fzh%2Fguide%2Fregister-app.mdx&astroContentModuleFlag=true")],
 ["src/content/docs/zh/guide/router-dead-loop-detect.mdx", () => import("astro:content-layer-deferred-module?astro%3Acontent-layer-deferred-module=&fileName=src%2Fcontent%2Fdocs%2Fzh%2Fguide%2Frouter-dead-loop-detect.mdx&astroContentModuleFlag=true")],
+["src/content/docs/zh/guide/sandbox.mdx", () => import("astro:content-layer-deferred-module?astro%3Acontent-layer-deferred-module=&fileName=src%2Fcontent%2Fdocs%2Fzh%2Fguide%2Fsandbox.mdx&astroContentModuleFlag=true")],
 ["src/content/docs/zh/index.mdx", () => import("astro:content-layer-deferred-module?astro%3Acontent-layer-deferred-module=&fileName=src%2Fcontent%2Fdocs%2Fzh%2Findex.mdx&astroContentModuleFlag=true")]]);
 		
