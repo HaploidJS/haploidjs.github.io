@@ -39,3 +39,7 @@ container.registerApp({
   activeWhen: "/foo",
 });
 ```
+
+## 超时之后
+
+任一阶段失败后应用会进入 `SKIP_BECAUSE_BROKEN`，该状态拒绝再次启动；恢复方式是销毁后重新注册应用，或通过 `encounterLoadingSourceCodeFailure` 钩子重试加载（见 ADR-0010）。失败始终通过 `loaderror` / `starterror` / `stoperror` / `updateerror` 事件暴露。

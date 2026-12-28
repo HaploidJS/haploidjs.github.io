@@ -39,3 +39,7 @@ container.registerApp({
   activeWhen: "/foo",
 });
 ```
+
+## After a timeout
+
+A failed stage puts the app into `SKIP_BECAUSE_BROKEN`, which refuses to start again; recover by destroying and re-registering the app, or retry a load through the `encounterLoadingSourceCodeFailure` hook (ADR-0010). Failures are always surfaced through the `loaderror` / `starterror` / `stoperror` / `updateerror` events.
