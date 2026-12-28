@@ -76,6 +76,8 @@ app.lifecycle.once("beforeunmount", () => {});
 app.lifecycle.off("beforemount", () => {});
 ```
 
+Lifecycle hooks serve two roles: the bail hooks (`bootstrap`/`mount`/`unmount`/`update`) orchestrate a stage and may take over its default implementation, while the `before*/after*/*error` hooks are notifications. Functional decisions belong to the app hooks (`resolveAssets`, `waitForLoadingOrBootstrappingWhenStop`, `encounter*`), not to lifecycle hooks.
+
 Lifeycycle has the following hooks：
 
 ```ts

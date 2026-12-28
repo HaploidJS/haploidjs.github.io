@@ -76,6 +76,8 @@ app.lifecycle.once("beforeunmount", () => {});
 app.lifecycle.off("beforemount", () => {});
 ```
 
+生命周期 hooks 分两类角色：bail hook（`bootstrap`/`mount`/`unmount`/`update`）负责编排阶段并可接管默认实现；`before*/after*/*error` 是通知型钩子。功能性决策请放在 app hooks（`resolveAssets`、`waitForLoadingOrBootstrappingWhenStop`、`encounter*`）上，而不是生命周期 hooks。
+
 Lifeycycle 有如下 hooks：
 
 ```ts
