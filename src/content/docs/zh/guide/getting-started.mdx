@@ -1,0 +1,65 @@
+---
+title: 快速上手
+description: 安装 haploid、创建第一个容器并注册应用，五分钟内理解请求生命周期。
+---
+
+import { Aside } from "@astrojs/starlight/components";
+
+<Aside type="note">
+  假设你已掌握 git、npm、TypeScript，以及 document、history、localStorage 等浏览
+  API。
+</Aside>
+
+## 安装
+
+```bash
+npm i haploid --save
+# 或：yarn add haploid / pnpm add haploid
+```
+
+也可以通过 CDN 直接引入（UMD）：
+
+```html
+<script src="//unpkg.com/haploid@latest/dist/haploid.umd.min.js"></script>
+```
+
+## 创建主应用
+
+haploid 支持**多实例**：一个容器（Container）代表一个实例，并锁定唯一的 DOM 挂载点。
+
+```ts
+import { ManualContainer, RouterContainer } from "haploid";
+
+const manual = new ManualContainer({ name: "sidebar", root: ".sidebar" });
+const router = new RouterContainer({ name: "content", root: ".content" });
+```
+
+内置两种容器：`ManualContainer`（由你调用 `activateApp(name)` 控制激活）与 `RouterContainer`（跟随 URL，需调用 `run()`）。触发方式不同是唯一区别，自定义容器可实现其它触发机制。
+
+## 注册子应用
+
+注册方式与 single-spa 对齐，包含 `customProps` 与 `activeWhen`：
+
+```ts
+router.registerApps<{ username: string }>([
+  {
+    name: "foo",
+    entry: "https://foo.com/entry",
+    activeWhen: "/foo",
+    customProps: { username: "jake" },
+  },
+]);
+```
+
+入口支持 HTML / JSON（assets map）/ JS，模块格式支持 `global` / `umd` / `esm` / `module`。
+
+## 导航发生时
+
+1. 容器将入口解析为脚本/样式资源并归一化为节点。
+2. 停掉先前挂载的应用，启动胜出者。
+3. 每个阶段都受[超时](/zh/advanced/timeouts)约束，过期激活会通过指令仲裁让位于更新的请求。
+
+## 下一步
+
+- [从 single-spa 迁移](/zh/guide/migration-from-single-spa)
+- [注册应用](/zh/guide/register-app)

@@ -3,31 +3,35 @@
   "version": "1.0.0",
   "description": "website of https://haploidjs.github.io",
   "private": true,
+  "type": "module",
   "scripts": {
-    "dev": "vuepress dev docs",
-    "build": "vuepress build docs",
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
     "format": "prettier --write .",
-    "prepare": "is-ci || husky install"
+    "migrate:asides": "node scripts/convert-asides.mjs",
+    "prepare": "is-ci || husky"
   },
   "author": "yanni4night@gmail.com",
   "license": "MIT",
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "^0.43.4",
+    "astro": "^7.5.3"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
-    "@vuepress/bundler-webpack": "2.0.0-rc.33",
-    "@vuepress/plugin-shiki": "2.0.0-rc.144",
-    "@vuepress/theme-default": "2.0.0-rc.144",
-    "husky": "^8.0.3",
-    "is-ci": "^3.0.1",
+    "husky": "^9.1.7",
+    "is-ci": "^4.1.0",
     "lint-staged": "^15.1.0",
     "prettier": "^3.1.0",
-    "vuepress": "2.0.0-rc.33"
+    "prettier-plugin-astro": "^1.1.2"
   },
   "lint-staged": {
-    "*.{ts,js,md}": [
+    "*.{ts,js,md,mdx,astro,css,json}": [
       "prettier --write"
     ]
   }

@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Haploid is a high-concurrency, multi-instance micro-frontend framework compatible with the single-spa lifecycle."
+    />
+    <title>Haploid — High-Concurrency Micro-Frontend</title>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/">
+        <img src="/logo.svg" alt="" width="26" height="26" />
+        Haploid
+      </a>
+      <nav>
+        <a href="/guide/getting-started">Guides</a>
+        <a href="/advanced/timeouts">Advanced</a>
+        <a href="/zh/guide/getting-started">中文</a>
+        <a href="https://github.com/HaploidJS/haploid" rel="noreferrer">
+          GitHub ↗
+        </a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero surface">
+        <p class="eyebrow console-prompt">npm i haploid</p>
+        <h1>
+          High-Concurrency.
+          <br />
+          Multi-Instances.
+          <br />
+          <span class="accent">Micro-Frontend.</span>
+        </h1>
+        <p class="lede">
+          Parallel scheduling, cancellable navigation and deterministic timeouts
+          — while staying compatible with the single-spa lifecycle.
+        </p>
+        <div class="cta">
+          <a class="button primary" href="/guide/getting-started">
+            Get started
+          </a>
+          <a class="button" href="/advanced/timeouts">
+            See the guarantees
+          </a>
+        </div>
+      </section>
+
+      <section class="cards">
+        <a class="card surface" href="/guide/register-app">
+          <h3>Directive arbitration</h3>
+          <p>
+            Unique activation generations: stale requests yield, vetoed
+            navigations never poison their predecessor.
+          </p>
+        </a>
+        <a class="card surface" href="/advanced/timeouts">
+          <h3>Deterministic limits</h3>
+          <p>
+            Per-stage timeouts with explicit recovery hooks for load, bootstrap,
+            mount, update and unmount.
+          </p>
+        </a>
+        <div class="card surface">
+          <h3>Keep-alive &amp; preload</h3>
+          <p>
+            Suspend instead of unmount, idle-time preload, dead-loop detection
+            and clean global export probing.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer>Haploid · MIT · docs rebuilt on Astro Starlight (spike)</footer>
+
+    <style>
+      :root {
+        color-scheme: dark;
+      }
+
+      body {
+        margin: 0;
+        background: var(--sl-color-bg);
+        color: var(--sl-color-text);
+        font-family: var(--sl-font);
+      }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 28px;
+        border-bottom: 1px solid var(--sl-color-hairline);
+      }
+
+      .brand {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        color: var(--sl-color-text);
+        text-decoration: none;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+      }
+
+      nav {
+        display: flex;
+        gap: 20px;
+      }
+
+      nav a {
+        color: var(--sl-color-text-muted);
+        text-decoration: none;
+        font-size: 14px;
+      }
+
+      nav a:hover {
+        color: var(--sl-color-accent);
+      }
+
+      main {
+        max-width: 1060px;
+        margin: 0 auto;
+        padding: 48px 28px 80px;
+      }
+
+      .hero {
+        border-radius: 16px;
+        padding: 56px 48px;
+      }
+
+      .eyebrow {
+        font-family: var(--sl-font-mono);
+        color: var(--sl-color-accent);
+        font-size: 14px;
+        margin: 0 0 18px;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(34px, 5vw, 58px);
+        line-height: 1.04;
+        letter-spacing: -0.02em;
+      }
+
+      .accent {
+        color: var(--sl-color-accent);
+      }
+
+      .lede {
+        max-width: 62ch;
+        color: var(--sl-color-text-muted);
+        font-size: 17px;
+        line-height: 1.6;
+      }
+
+      .cta {
+        display: flex;
+        gap: 14px;
+        margin-top: 26px;
+      }
+
+      .button {
+        display: inline-block;
+        padding: 11px 20px;
+        border-radius: 9px;
+        border: 1px solid var(--sl-color-hairline);
+        color: var(--sl-color-text);
+        text-decoration: none;
+        font-weight: 600;
+      }
+
+      .button.primary {
+        background: var(--sl-color-accent);
+        border-color: transparent;
+        color: #1a0d00;
+      }
+
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 18px;
+        margin-top: 28px;
+      }
+
+      .card {
+        border-radius: 14px;
+        padding: 22px;
+        text-decoration: none;
+        color: inherit;
+        transition:
+          border-color 160ms ease,
+          transform 160ms ease;
+      }
+
+      .card:hover {
+        border-color: var(--sl-color-accent);
+        transform: translateY(-2px);
+      }
+
+      .card h3 {
+        margin: 0 0 8px;
+      }
+
+      .card p {
+        margin: 0;
+        color: var(--sl-color-text-muted);
+        font-size: 14.5px;
+        line-height: 1.55;
+      }
+
+      footer {
+        border-top: 1px solid var(--sl-color-hairline);
+        padding: 22px 28px;
+        color: var(--sl-color-text-muted);
+        font-size: 13px;
+      }
+    </style>
+  </body>
+</html>
