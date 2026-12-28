@@ -7,6 +7,7 @@ export const sidebarZh: SidebarConfig = {
       children: [
         "/zh/guide/README.md",
         "/zh/guide/getting-started.md",
+        "/zh/guide/migration-from-single-spa.md",
         {
           text: "原理",
           children: ["/zh/guide/principle/concurrent-scheduling.md"],
