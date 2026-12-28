@@ -9,6 +9,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "format": "prettier --write .",
+    "migrate:asides": "node scripts/convert-asides.mjs",
     "prepare": "is-ci || husky"
   },
   "author": "yanni4night@gmail.com",
