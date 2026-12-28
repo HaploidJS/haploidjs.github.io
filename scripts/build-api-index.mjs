@@ -5,7 +5,9 @@ import ts from 'typescript';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
-const SOURCE = path.resolve(REPO_ROOT, '../haploid/types/src/index.d.ts');
+// Vendored snapshot keeps CI self-contained; refresh it with
+// `npm run update:sources` when the framework checkout is available.
+const SOURCE = path.join(__dirname, 'vendor/haploid-index.d.ts');
 const OUTPUT = path.join(REPO_ROOT, 'src/content/docs/api.mdx');
 const BLOB_BASE = 'https://github.com/HaploidJS/haploid/blob/main/types/src';
 
@@ -95,11 +97,26 @@ function renderPage(entries) {
     return `${blocks.join('\n').trimEnd()}\n`;
 }
 
+function resolveSource(argv) {
+    const flag = argv.indexOf('--source');
+
+    if (flag !== -1 && argv[flag + 1]) {
+        return path.resolve(argv[flag + 1]);
+    }
+
+    if (process.env.HAPLOID_INDEX_DTS) {
+        return path.resolve(process.env.HAPLOID_INDEX_DTS);
+    }
+
+    return SOURCE;
+}
+
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 
 if (isMain) {
-    const entries = extractExports(fs.readFileSync(SOURCE, 'utf8'));
+    const source = resolveSource(process.argv);
+    const entries = extractExports(fs.readFileSync(source, 'utf8'));
 
     fs.writeFileSync(OUTPUT, renderPage(entries));
-    console.log(`wrote ${OUTPUT} (${entries.length} exports)`);
+    console.log(`wrote ${OUTPUT} (${entries.length} exports) from ${source}`);
 }

@@ -4,7 +4,9 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
-const SOURCE = path.resolve(REPO_ROOT, '../haploid/CHANGELOG.md');
+// Vendored snapshot keeps CI self-contained; refresh it with
+// `npm run update:sources` when the framework checkout is available.
+const SOURCE = path.join(__dirname, 'vendor/haploid-CHANGELOG.md');
 const OUTPUT = path.join(REPO_ROOT, 'src/content/docs/changelog.mdx');
 
 /**
@@ -94,11 +96,26 @@ function renderPage(releases) {
     return `${blocks.join('\n').trimEnd()}\n`;
 }
 
+function resolveSource(argv) {
+    const flag = argv.indexOf('--source');
+
+    if (flag !== -1 && argv[flag + 1]) {
+        return path.resolve(argv[flag + 1]);
+    }
+
+    if (process.env.HAPLOID_CHANGELOG) {
+        return path.resolve(process.env.HAPLOID_CHANGELOG);
+    }
+
+    return SOURCE;
+}
+
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 
 if (isMain) {
-    const releases = parseChangelog(fs.readFileSync(SOURCE, 'utf8'));
+    const source = resolveSource(process.argv);
+    const releases = parseChangelog(fs.readFileSync(source, 'utf8'));
 
     fs.writeFileSync(OUTPUT, renderPage(releases));
-    console.log(`wrote ${OUTPUT} (${releases.length} releases)`);
+    console.log(`wrote ${OUTPUT} (${releases.length} releases) from ${source}`);
 }

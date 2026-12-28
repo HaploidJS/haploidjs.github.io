@@ -5,3 +5,4 @@ dist
 pagefind
 package.json
 package-lock.json
+scripts/vendor

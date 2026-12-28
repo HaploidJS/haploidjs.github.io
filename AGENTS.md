@@ -14,6 +14,7 @@ HaploidJS 官方文档站，中英双语。技术栈为 **Astro + Starlight**（
 - `npm run build`：`astro build`，随后 `postbuild` 依次运行 `generate-redirects.mjs`、`build-changelog.mjs`、`build-api-index.mjs`。
 - `npm run preview`：预览 `dist/`。
 - `npm test`：`node --test 'scripts/*.test.mjs'`（脚本单测）。
+- `npm run update:sources`：从本地 `../haploid` checkout 刷新 `scripts/vendor/` 快照（`--check` 校验，`--root <path>` 指定仓库）。
 - `node scripts/check-docs.mjs`：验收门禁，需在构建后运行。
 - pre-commit 会执行 `npx lint-staged`（Prettier），提交耗时较长属正常。
 
@@ -22,7 +23,7 @@ HaploidJS 官方文档站，中英双语。技术栈为 **Astro + Starlight**（
 - 内容源：`src/content/docs/`，英文在根，中文在 `zh/`；两种语言结构互相对应。
 - 侧边栏由 `astro.config.mjs` 按目录自动生成（`guide/`、`advanced/`），新增页面无需手工登记，但必须在另一语言补齐同名页面。
 - 语言无关页（`/changelog`、`/api`）仅英文，已在 `check-docs.mjs` 的 `LANGUAGE_NEUTRAL_PAGES` 中豁免双语对等。
-- changelog/API 索引是生成物：`build-changelog.mjs` 解析 `../haploid/CHANGELOG.md`，`build-api-index.mjs` 用 TS AST 提取 `haploid` 的导出。不要手改生成结果。
+- changelog/API 索引是生成物：`build-changelog.mjs` 解析 haploid 的 `CHANGELOG.md`，`build-api-index.mjs` 用 TS AST 提取其导出。二者默认读取 `scripts/vendor/` 中的快照（CI 无 sibling checkout 也能构建），不要手改生成结果；框架更新后用 `npm run update:sources` 刷新快照。
 - 落地页：`src/pages/index.astro`（英文，固定深色主题）与 `src/content/docs/zh/index.mdx`（中文）。
 
 ## 重定向（旧 VuePress URL）

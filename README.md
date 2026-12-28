@@ -12,6 +12,7 @@ npm run dev        # 本地开发预览
 npm run build      # 构建站点，并在 postbuild 生成重定向/changelog/API 索引
 npm run preview    # 预览构建产物（dist）
 npm test           # 运行 scripts/*.test.mjs
+npm run update:sources          # 从 ../haploid 刷新 scripts/vendor 快照
 node scripts/check-docs.mjs   # 构建后的验收检查（重定向、双语对等、Pagefind）
 ```
 
