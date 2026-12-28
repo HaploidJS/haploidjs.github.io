@@ -3,6 +3,8 @@ title: Async navigation cancelation
 description: How haploid cancels an in-flight navigation so the newest user action wins.
 ---
 
+import { Aside } from "@astrojs/starlight/components";
+
 <Aside type="note">
   The feature is inspired by single-spa's async navigation cancellation, but
   implemented differently to avoid the failure mode where a rollback restores a

@@ -3,6 +3,8 @@ title: Concurrent scheduling
 description: The directive model behind haploid's parallelism: instructions, side-effect intervals and interruptible stages.
 ---
 
+import { Aside } from "@astrojs/starlight/components";
+
 haploid is designed from the ground up for **concurrent scheduling**. Everything that controls loading and unloading — clicking a link, a browser back/forward — is an **instruction**, and every instruction is processed asynchronously.
 
 ## Why scheduling exists
