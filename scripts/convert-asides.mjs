@@ -26,7 +26,7 @@ const PATTERN = /^:::[ \t]*(tip|warning|danger|note)(?:[ \t]+([^\n]*))?\n([\s\S]
 export function convertAsides(source) {
     return source.replace(PATTERN, (_match, kind, title, body) => {
         const type = TYPE_MAP.get(kind);
-        const attributes = title ? ` type="${type}" title="${title.trim()}"` : ` type="${type}"`;
+        const attributes = title ? ` type="${type}" title="${title.trim().replace(/"/g, '&quot;')}"` : ` type="${type}"`;
 
         return `<Aside${attributes}>\n${body.replace(/\n$/, '')}\n</Aside>`;
     });
@@ -43,13 +43,15 @@ function main(argv) {
         return;
     }
 
+    let total = 0;
+
     for (const file of files) {
         const absolute = path.resolve(file);
         const before = fs.readFileSync(absolute, 'utf8');
         const after = convertAsides(before);
-        const replaced = before !== after;
+        const converted = PATTERN.test(before);
 
-        if (!replaced) {
+        if (!converted) {
             console.log(`skip ${file}`);
             continue;
         }
@@ -58,8 +60,11 @@ function main(argv) {
             fs.writeFileSync(absolute, after);
         }
 
+        total += 1;
         console.log(`${dryRun ? 'would convert' : 'converted'} ${file}`);
     }
+
+    console.log(`${dryRun ? 'would convert' : 'converted'}: ${total} file(s)`);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

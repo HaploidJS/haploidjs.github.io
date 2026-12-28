@@ -10,6 +10,7 @@
     "postbuild": "node scripts/generate-redirects.mjs && node scripts/build-changelog.mjs",
     "preview": "astro preview",
     "format": "prettier --write .",
+    "test": "node --test 'scripts/*.test.mjs'",
     "migrate:asides": "node scripts/convert-asides.mjs",
     "prepare": "is-ci || husky"
   },
