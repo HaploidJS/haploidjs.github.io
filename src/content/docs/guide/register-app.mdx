@@ -1,0 +1,105 @@
+---
+title: Register applications
+description: Every option of registerApp(s), the entry formats, and how async entries are resolved.
+---
+
+Applications are registered on a container with `registerApp` (single) or `registerApps` (bulk). Both return an `AppAPI`.
+
+```ts
+interface AppAPI<AdditionalOptions, CustomProps> {
+  get hooks(): AppHooks;
+  get state(): AppState;
+  get appElement(): HTMLElement | null;
+  get name(): string;
+  get latestDirective(): AppDirective;
+  get timeouts(): AppTimeouts;
+  readonly load: () => Promise<LifecycleFns<CustomProps>>;
+  readonly on: <T extends keyof AppEvent>(
+    event: T,
+    listener: (event: AppEvent[T]) => unknown,
+    context?: unknown,
+  ) => this;
+  lifecycle: LifecycleAPI<CustomProps>;
+  options: AppOptions<CustomProps> & AdditionalOptions;
+  isUnloaded: boolean;
+  update(customProps: CustomProps): Promise<void>;
+}
+```
+
+`start`/`stop`/`unload` are intentionally not part of `AppAPI`; containers use the internal `App` (ADR-0007).
+
+## Entry formats
+
+### HTML entry
+
+Everything inside `<style>`, `<link>` and `<script>` is parsed; the attributes that affect execution order and availability are honoured (e.g. `async`, `defer`, `type="module"`, `entry`).
+
+An entry is treated as HTML when it ends with `.htm/.html/.xhtml/.shtml`, or the response `Content-Type` contains `text/html` / `application/xhtml+xml`.
+
+### JSON entry (assets map)
+
+Semantic alternative to HTML; recommended for simple sub apps:
+
+```ts
+// version 1
+{ "version": 1, "module": "esm", "initial": { "css": [], "js": [] }, "async": { "css": [], "js": [] } }
+// version 2
+{ "version": 2, "module": "umd", "css": [], "js": [] }
+```
+
+Treated as JSON when the URL ends with `.json` or the response `Content-Type` contains `application/json`. Only these two shapes are supported today.
+
+### JS entry
+
+No CSS description is available; use HTML or JSON when you need styles.
+
+- `.js` → UMD, `.mjs` → ESM.
+- Otherwise haploid tries `Function(code)` and treats a module-syntax error as ESM.
+
+<Aside type="caution">
+  The sniffing heuristic can misjudge edge cases. Prefer explicit suffixes
+  (`.js`/`.mjs`) or the JSON entry format.
+</Aside>
+
+### Object entry
+
+Skip fetching entirely when the lifecycle fns are already in hand (common in monorepos):
+
+```ts
+router.registerApp({
+  name: "foo",
+  lifecycle: {
+    bootstrap: async () => {},
+    mount: async () => {},
+    unmount: async () => {},
+    update: async () => {},
+  },
+  activeWhen: "/foo",
+});
+```
+
+## Async entry
+
+Any format supports a function variant, a promise variant, or a mix:
+
+```ts
+entry: () => "https://foo.com/entry";
+entry: Promise.resolve("https://foo.com/entry");
+entry: () => fetchEntry().then((url) => url);
+```
+
+## Common options
+
+| Option                                        | Purpose                                                          |
+| --------------------------------------------- | ---------------------------------------------------------------- |
+| `name`                                        | Unique registration key                                          |
+| `activeWhen`                                  | Route matcher for `RouterContainer`                              |
+| `customProps`                                 | Props injected into lifecycle functions                          |
+| `preload` / `preloadDelay`                    | Idle-time preload (see [Preload](/guide/preload))                |
+| `keepAlive`                                   | Suspend instead of unmount (see [Keep-alive](/guide/keep-alive)) |
+| `sandbox`                                     | Sandbox strategy for the app window                              |
+| `ignoreAsset`                                 | Predicate filtering matched assets                               |
+| `ignoreUnmountFailure`                        | Tolerate unmount failures                                        |
+| `presetHeadHTML` / `presetBodyHTML` / `title` | Host DOM scaffolding                                             |
+| `timeouts`                                    | Per-stage budgets (see [Timeouts](/advanced/timeouts))           |
+| `maxLoadRetryTimes`                           | Loading retry budget                                             |

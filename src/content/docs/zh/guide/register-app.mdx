@@ -1,0 +1,105 @@
+---
+title: 注册应用
+description: registerApp(s) 的全部选项、入口格式与异步入口的解析方式。
+---
+
+在容器上通过 `registerApp`（单个）或 `registerApps`（批量）注册应用，二者都返回 `AppAPI`。
+
+```ts
+interface AppAPI<AdditionalOptions, CustomProps> {
+  get hooks(): AppHooks;
+  get state(): AppState;
+  get appElement(): HTMLElement | null;
+  get name(): string;
+  get latestDirective(): AppDirective;
+  get timeouts(): AppTimeouts;
+  readonly load: () => Promise<LifecycleFns<CustomProps>>;
+  readonly on: <T extends keyof AppEvent>(
+    event: T,
+    listener: (event: AppEvent[T]) => unknown,
+    context?: unknown,
+  ) => this;
+  lifecycle: LifecycleAPI<CustomProps>;
+  options: AppOptions<CustomProps> & AdditionalOptions;
+  isUnloaded: boolean;
+  update(customProps: CustomProps): Promise<void>;
+}
+```
+
+`start`/`stop`/`unload` 刻意不在 `AppAPI` 中，容器使用内部 `App`（ADR-0007）。
+
+## 入口格式
+
+### HTML 入口
+
+解析 `<style>`、`<link>`、`<script>`，并尊重影响执行顺序/可用性的属性（如 `async`、`defer`、`type="module"`、`entry`）。
+
+以 `.htm/.html/.xhtml/.shtml` 结尾，或响应 `Content-Type` 含 `text/html` / `application/xhtml+xml` 时按 HTML 处理。
+
+### JSON 入口（assets map）
+
+比 HTML 更语义化，推荐简单子应用使用：
+
+```ts
+// version 1
+{ "version": 1, "module": "esm", "initial": { "css": [], "js": [] }, "async": { "css": [], "js": [] } }
+// version 2
+{ "version": 2, "module": "umd", "css": [], "js": [] }
+```
+
+以 `.json` 结尾或 `Content-Type` 含 `application/json` 时按 JSON 处理；目前仅支持以上两种结构。
+
+### JS 入口
+
+无法描述 CSS；HTML/JSON 更合适时会优先按它们处理。
+
+- `.js` → UMD，`.mjs` → ESM。
+- 其余情况尝试 `Function(code)`，出现模块语法异常则视为 ESM。
+
+<Aside type="caution">
+  嗅探存在误判边界；JS 入口请尽量使用后缀（`.js`/`.mjs`），或直接选择 JSON
+  入口。
+</Aside>
+
+### Object 入口
+
+生命周期函数已在手时（常见于主/子应用同仓库），跳过入口获取：
+
+```ts
+router.registerApp({
+  name: "foo",
+  lifecycle: {
+    bootstrap: async () => {},
+    mount: async () => {},
+    unmount: async () => {},
+    update: async () => {},
+  },
+  activeWhen: "/foo",
+});
+```
+
+## 异步入口
+
+任意格式都支持函数变体、Promise 变体或两者混合：
+
+```ts
+entry: () => "https://foo.com/entry";
+entry: Promise.resolve("https://foo.com/entry");
+entry: () => fetchEntry().then((url) => url);
+```
+
+## 常用选项
+
+| 选项                                          | 用途                                           |
+| --------------------------------------------- | ---------------------------------------------- |
+| `name`                                        | 唯一注册名                                     |
+| `activeWhen`                                  | `RouterContainer` 的路由匹配                   |
+| `customProps`                                 | 注入生命周期函数的 props                       |
+| `preload` / `preloadDelay`                    | 空闲预加载（见[预加载](/zh/guide/preload)）    |
+| `keepAlive`                                   | 挂起而非卸载（见[保活](/zh/guide/keep-alive)） |
+| `sandbox`                                     | 应用 window 的沙箱策略                         |
+| `ignoreAsset`                                 | 过滤命中资源的谓词                             |
+| `ignoreUnmountFailure`                        | 容忍卸载失败                                   |
+| `presetHeadHTML` / `presetBodyHTML` / `title` | 宿主 DOM 脚手架                                |
+| `timeouts`                                    | 分阶段预算（见[超时](/zh/advanced/timeouts)）  |
+| `maxLoadRetryTimes`                           | 加载重试预算                                   |
