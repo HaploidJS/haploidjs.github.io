@@ -49,6 +49,6 @@ container.run();
 
 ## 注意事项
 
-- `RouterContainer` 会劫持 `history.pushState/replaceState` 并捕获路由监听器；宿主窗口易主前调用 `router.dispose()`（ADR-0008）。
+- `RouterContainer` 会劫持 `history.pushState/replaceState` 并捕获路由监听器；宿主窗口易主前销毁容器（`container.destroy()`，见 ADR-0008）。
 - global 类型脚本需要在全局对象上**新增**属性，与 single-spa global 导出类型的预期一致。
 - 失败的应用会进入 `SKIP_BECAUSE_BROKEN` 且拒绝再次启动；通过重新注册恢复，或使用 `encounterLoadingSourceCodeFailure` 重试加载（ADR-0010）。

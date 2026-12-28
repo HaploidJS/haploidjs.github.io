@@ -14,10 +14,10 @@ export default defineConfig({
             },
             social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/HaploidJS/haploid' }],
             locales: {
-                en: { label: 'English', lang: 'en' },
+                root: { label: 'English', lang: 'en' },
                 zh: { label: '简体中文', lang: 'zh-CN' },
             },
-            defaultLocale: 'en',
+            defaultLocale: 'root',
             sidebar: [
                 { label: 'Guides', items: [{ autogenerate: { directory: 'guide' } }] },
                 { label: 'Advanced', items: [{ autogenerate: { directory: 'advanced' } }] },

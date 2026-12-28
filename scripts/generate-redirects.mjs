@@ -16,6 +16,8 @@ export const P1_REDIRECTS = [
     // Migrated pages.
     { from: '/guide/getting-started.html', to: '/guide/getting-started' },
     { from: '/zh/guide/getting-started.html', to: '/zh/guide/getting-started' },
+    { from: '/guide/migration-from-single-spa.html', to: '/guide/migration-from-single-spa' },
+    { from: '/zh/guide/migration-from-single-spa.html', to: '/zh/guide/migration-from-single-spa' },
     { from: '/guide/register-app.html', to: '/guide/register-app' },
     { from: '/zh/guide/register-app.html', to: '/zh/guide/register-app' },
     { from: '/advanced/timeouts.html', to: '/advanced/timeouts' },

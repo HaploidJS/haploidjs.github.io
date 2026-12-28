@@ -92,6 +92,22 @@ export function findProblems(distDir) {
         problems.push('pagefind index missing from the build output');
     }
 
+    // Redirect targets must really exist in the built site.
+    for (const { to } of P1_REDIRECTS) {
+        const target = path.join(distDir, `${to.replace(/^\/+/, '')}/index.html`);
+
+        if (!fs.existsSync(target)) {
+            problems.push(`redirect target does not exist in the build: ${to}`);
+        }
+    }
+
+    // Both locale landings are required.
+    for (const landing of ['src/pages/index.astro', 'src/content/docs/zh/index.mdx']) {
+        if (!fs.existsSync(path.join(root, landing))) {
+            problems.push(`missing locale landing: ${landing}`);
+        }
+    }
+
     return problems;
 }
 

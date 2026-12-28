@@ -12,17 +12,21 @@ hero:
     - text: 从 single-spa 迁移
       link: /zh/guide/migration-from-single-spa
       icon: external
-features:
-  - title: 并发调度
-    description: 唯一激活代际仲裁，过期请求让位，拒绝串行队列。
-    icon: rocket
-  - title: 确定性超时
-    description: 分阶段时间预算与显式恢复钩子，失败可见、可恢复。
-    icon: clock
-  - title: 保活与预载
-    description: 挂起而非卸载、空闲预加载、路由死循环检测。
-    icon: refresh
 ---
+
+import { Card, CardGrid } from "@astrojs/starlight/components";
+
+<CardGrid>
+  <Card title="并发调度" icon="rocket">
+    唯一激活代际仲裁，过期请求让位，拒绝串行队列。
+  </Card>
+  <Card title="确定性超时" icon="clock">
+    分阶段时间预算与显式恢复钩子，失败可见、可恢复。
+  </Card>
+  <Card title="保活与预载" icon="refresh">
+    挂起而非卸载、空闲预加载、路由死循环检测。
+  </Card>
+</CardGrid>
 
 Haploid 是一个面向**高并发、多实例**场景的微前端框架：同一页面可以并行运行多个互相嵌套的应用实例，导航可取消、可仲裁，失败可诊断、可恢复。
 

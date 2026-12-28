@@ -49,6 +49,6 @@ Use `ManualContainer.activateApp(name)` when activation is driven by your own lo
 
 ## Caveats
 
-- `RouterContainer` patches `history.pushState/replaceState` and captures routing listeners; call `router.dispose()` before handing the host window over (ADR-0008).
+- `RouterContainer` patches `history.pushState/replaceState` and captures routing listeners; destroy the container (`container.destroy()`) before handing the host window over (ADR-0008).
 - Global-style scripts must assign a **new** global property, matching single-spa's global export expectation.
 - Failed apps enter `SKIP_BECAUSE_BROKEN`, which refuses to restart; recover by re-registering, or retry loads through `encounterLoadingSourceCodeFailure` (ADR-0010).
