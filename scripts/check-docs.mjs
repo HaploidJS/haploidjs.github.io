@@ -111,7 +111,8 @@ export function findProblems(distDir) {
 
     // Redirect targets must really exist in the built site.
     for (const { to } of P1_REDIRECTS) {
-        const target = path.join(distDir, `${to.replace(/^\/+/, '')}/index.html`);
+        const pathname = to.split('#')[0];
+        const target = path.join(distDir, `${pathname.replace(/^\/+/, '')}/index.html`);
 
         if (!fs.existsSync(target)) {
             problems.push(`redirect target does not exist in the build: ${to}`);
