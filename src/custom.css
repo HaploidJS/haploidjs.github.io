@@ -1,13 +1,15 @@
 /**
- * Console-dark visual direction for the spike.
- * Accent palette is sampled from the haploid logo (amber/orange → violet).
+ * Console-dark visual direction for the docs site.
+ * Accent palette is sampled from the haploid logo (amber/orange -> violet).
+ * Violet is decorative only; body emphasis always uses the amber accent (C6).
  */
 
 :root {
-  /* Light mode stays quiet so dark mode is the statement. */
-  --sl-color-accent: #e36b00;
-  --sl-color-accent-high: #ffb26b;
-  --sl-color-accent-low: #ffe2c4;
+  /* Light mode stays quiet so dark mode is the statement. Every text token
+     below clears WCAG AA (>= 4.5:1) against the white page background. */
+  --sl-color-accent: #b85200;
+  --sl-color-accent-high: #8a3d00;
+  --sl-color-accent-low: #ffe7d2;
 
   --sl-font: "Inter", ui-sans-serif, system-ui, sans-serif;
   --sl-font-mono:
@@ -28,6 +30,16 @@
   --sl-color-accent-low: #3a1e05;
 
   color-scheme: dark;
+}
+
+/* Links and other inline emphasis use the AA-safe text token, never the
+   decorative violet or a background tint. */
+:root {
+  --sl-color-text-accent: var(--sl-color-accent-high);
+}
+
+:root[data-theme="dark"] {
+  --sl-color-text-accent: var(--sl-color-accent);
 }
 
 /* The landing page reads like a console surface. */

@@ -1,8 +1,13 @@
+---
+import "../custom.css";
+---
+
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta
       name="description"
       content="Haploid is a high-concurrency, multi-instance micro-frontend framework compatible with the single-spa lifecycle."
@@ -47,6 +52,33 @@
             See the guarantees
           </a>
         </div>
+
+        <div class="badges">
+          <a href="https://www.npmjs.com/package/haploid" rel="noreferrer">
+            <img src="https://img.shields.io/npm/v/haploid" alt="npm version" />
+          </a>
+          <a href="https://www.npmjs.com/package/haploid" rel="noreferrer">
+            <img
+              src="https://img.shields.io/npm/dm/haploid"
+              alt="npm monthly downloads"
+            />
+          </a>
+          <a href="https://github.com/HaploidJS/haploid" rel="noreferrer">
+            <img
+              src="https://img.shields.io/github/stars/HaploidJS/haploid"
+              alt="GitHub stars"
+            />
+          </a>
+          <a
+            href="https://github.com/HaploidJS/haploidjs.github.io/actions/workflows/github-pages.yml"
+            rel="noreferrer"
+          >
+            <img
+              src="https://github.com/HaploidJS/haploidjs.github.io/actions/workflows/github-pages.yml/badge.svg"
+              alt="build status"
+            />
+          </a>
+        </div>
       </section>
 
       <section class="cards">
@@ -74,7 +106,7 @@
       </section>
     </main>
 
-    <footer>Haploid · MIT · docs rebuilt on Astro Starlight (spike)</footer>
+    <footer>Haploid · MIT · Docs built with Astro Starlight</footer>
 
     <style>
       :root {
@@ -177,6 +209,22 @@
         background: var(--sl-color-accent);
         border-color: transparent;
         color: #1a0d00;
+      }
+
+      :root:not([data-theme="dark"]) .button.primary {
+        color: #fff;
+      }
+
+      .badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 24px;
+      }
+
+      .badges img {
+        display: block;
+        height: 22px;
       }
 
       .cards {

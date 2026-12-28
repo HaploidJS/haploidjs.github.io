@@ -12,6 +12,12 @@ export default defineConfig({
             editLink: {
                 baseUrl: 'https://github.com/HaploidJS/haploidjs.github.io/edit/main/',
             },
+            head: [
+                {
+                    tag: 'link',
+                    attrs: { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
+                },
+            ],
             social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/HaploidJS/haploid' }],
             locales: {
                 root: { label: 'English', lang: 'en' },

@@ -21,6 +21,16 @@ interface AppAPI<AdditionalOptions, CustomProps> {
     listener: (event: AppEvent[T]) => unknown,
     context?: unknown,
   ) => this;
+  readonly once: <T extends keyof AppEvent>(
+    event: T,
+    listener: (event: AppEvent[T]) => unknown,
+    context?: unknown,
+  ) => this;
+  readonly off: <T extends keyof AppEvent>(
+    event: T,
+    listener: (event: AppEvent[T]) => unknown,
+    context?: unknown,
+  ) => this;
   lifecycle: LifecycleAPI<CustomProps>;
   options: AppOptions<CustomProps> & AdditionalOptions;
   isUnloaded: boolean;
