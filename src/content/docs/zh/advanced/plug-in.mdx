@@ -1,0 +1,110 @@
+---
+title: 插件机制
+description: "基于 tapable 的扩展点：容器事件、生命周期与应用钩子，以及自定义插件。"
+---
+
+haploid 复用 webpack 的 [tapable](https://github.com/webpack/tapable) 模型做扩展，入口加载、预加载、保活等内部能力本身也是插件。
+
+## 容器
+
+可注册事件：
+
+```ts
+interface ContainerEvent {
+  destroying: void;
+  destroyed: void;
+  appactivating: { appname: string | null };
+  appactivated: { appname: string };
+  appactivateerror: { appname: string; error: Error };
+  noappactivated: { error: Error };
+  appregisteredchange: void;
+  appregistererror: { error: Error };
+}
+```
+
+```ts
+container.on("appactivating", ({ appname }) => {});
+container.once("destroying", () => {});
+container.off("appactivating", handler);
+```
+
+容器钩子：
+
+```ts
+container.hooks.afterrootready.tapPromise("any", ({ source }) => {});
+```
+
+## 生命周期
+
+生命周期钩子分两类：bail 钩子（`bootstrap`/`mount`/`unmount`/`update`）负责编排阶段、可接管默认实现；`before*`/`after*`/`*error` 为通知型。功能性决策请放在应用钩子上。
+
+bail 钩子可返回哨兵 `SKIP_DEFAULT_LIFECYCLE` 完全接管该阶段：
+
+```ts
+import { SKIP_DEFAULT_LIFECYCLE } from "haploid";
+
+app.lifecycle.hooks.mount.tapPromise("MyPlugin", async () => {
+  await myOwnMount();
+  return SKIP_DEFAULT_LIFECYCLE;
+});
+```
+
+`lifecycle.fns.call` 接收选项对象：
+
+```ts
+app.lifecycle.fns.call("mount", customProps, {
+  allowUndefined: true,
+  onEach: (index, total) => {},
+});
+```
+
+## 应用
+
+应用事件包含 `statechange`、`beforeload/afterload/loaderror`、`beforestart/afterstart/starterror`、`beforestop/afterstop/stoperror`、`beforeupdate/afterupdate/updateerror`、`beforeunload/afterunload`。
+
+应用钩子（功能性决策）：
+
+```ts
+type AppHooks = {
+  encounterUnmountFailure: SyncBailHook<void, { ignore: boolean } | void>;
+  encounterLoadingSourceCodeFailure: SyncBailHook<
+    void,
+    { retry: boolean; count: number } | void
+  >;
+  waitForLoadingOrBootstrappingWhenStop: SyncBailHook<
+    void,
+    { wait: boolean } | void
+  >;
+  resolveAssets: AsyncSeriesBailHook<
+    void,
+    { html?: string; scripts: ScriptNode[]; styles: StyleNode[] } | void
+  >;
+  resolveEnvVariables: AsyncSeriesWaterfallHook<
+    Record<string, unknown>,
+    Record<string, unknown>
+  >;
+};
+```
+
+## 编写插件
+
+```ts
+function createMyPlugin() {
+  return ({ app, debug }) => {
+    app.hooks.afterstart.tapPromise("MyPlugin", async () => {
+      // 每次启动后执行
+    });
+
+    app.lifecycle.hooks.beforemount.tap("MyPlugin", () => {
+      // 仅通知
+    });
+  };
+}
+
+container.registerApps(
+  [{ name: "foo", activeWhen: "/foo", lifecycle }],
+  [["MyPlugin", createMyPlugin()]],
+);
+```
+
+插件按注册顺序执行，用户插件与内置插件共享同一队列。

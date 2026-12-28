@@ -1,0 +1,32 @@
+---
+title: FAQ
+description: "Frequently asked questions about CSS isolation, sandboxes and debugging."
+---
+
+## Is CSS isolation supported?
+
+Not as a built-in guarantee. Sub-app CSS still has to follow strict conventions, because selectors like `:root {}`, `:is(html) {}` or `:where(html) {}` escape any scoping scheme. Browsers do not parse selectors deeply enough for a safe generic rewrite. Options are shadow DOM per app, a class-prefix convention, or a build-time transform.
+
+## Can ESM be sandboxed?
+
+In theory, but it is not practical today: it would require parsing and rewriting ESM module graphs yourself. Non-ESM (UMD/global) entries are well covered by the [sandbox](/guide/sandbox); treat ESM + sandbox as unsupported.
+
+> For both ESM and UMD, be cautious when enabling a sandbox for sub-apps you do not control (for example apps maintained by other teams).
+
+## How do I read execution logs?
+
+haploid uses [debug](https://github.com/debug-js/debug). In the browser console:
+
+```js
+localStorage.debug = "haploid(*):*";
+```
+
+Namespaces follow the component hierarchy (`haploid:app:foo`, `chrome:...`, `router:...`), so you can filter precisely.
+
+## Why did an activation not happen?
+
+Common causes: `activeWhen` does not match the current location; the container was not `run()`; the app is `SKIP_BECAUSE_BROKEN` after a failed stage (destroy and re-register); a navigation was vetoed through `cancelActivateApp`. Logs will show which of these fired.
+
+## Where do errors surface?
+
+Every failing stage emits its own event (`loaderror`, `starterror`, `stoperror`, `updateerror`) plus `appactivateerror` at the container level. Nothing hangs silently: timeouts reject the corresponding start/stop promise.

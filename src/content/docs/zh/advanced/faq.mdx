@@ -1,0 +1,32 @@
+---
+title: FAQ
+description: "关于 CSS 隔离、沙箱与调试的高频问题。"
+---
+
+## 支持 CSS 隔离吗？
+
+没有作为内建保证。子应用 CSS 必须遵守严格约定——`:root {}`、`:is(html) {}`、`:where(html) {}` 这类写法会逃逸任何作用域方案。浏览器对选择器解析能力有限，通用重写不安全。可选 Shadow DOM、类名前缀约定或构建期转换。
+
+## ESM 能用沙箱吗？
+
+理论可行但当前不实用：需要自行解析并改写 ESM 模块图。非 ESM（UMD/global）入口可被[沙箱](/zh/guide/sandbox)覆盖；ESM + 沙箱视为不支持。
+
+> 对 ESM 和 UMD 都要谨慎对不受你控制的子应用开启沙箱（例如其他团队维护的应用）。
+
+## 如何查看执行日志？
+
+haploid 使用 [debug](https://github.com/debug-js/debug)。在浏览器控制台：
+
+```js
+localStorage.debug = "haploid(*):*";
+```
+
+命名空间按组件层级划分（`haploid:app:foo`、`chrome:...`、`router:...`），可精确过滤。
+
+## 激活没有发生？
+
+常见原因：`activeWhen` 与当前位置不匹配；容器未 `run()`；应用处于 `SKIP_BECAUSE_BROKEN`（销毁后重新注册）；导航被 `cancelActivateApp` 否决。日志会指出具体触发点。
+
+## 错误在哪里暴露？
+
+每个失败阶段都有独立事件（`loaderror`、`starterror`、`stoperror`、`updateerror`），容器层还有 `appactivateerror`。超时会让对应的 start/stop promise reject，不会静默悬挂。
