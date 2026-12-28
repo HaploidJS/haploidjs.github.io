@@ -16,6 +16,30 @@ hero:
 
 import { Card, CardGrid } from "@astrojs/starlight/components";
 
+<div class="hero-badges">
+  <a href="https://www.npmjs.com/package/haploid" rel="noreferrer">
+    <img src="https://img.shields.io/npm/v/haploid" alt="npm 版本" />
+  </a>
+  <a href="https://www.npmjs.com/package/haploid" rel="noreferrer">
+    <img src="https://img.shields.io/npm/dm/haploid" alt="npm 月下载量" />
+  </a>
+  <a href="https://github.com/HaploidJS/haploid" rel="noreferrer">
+    <img
+      src="https://img.shields.io/github/stars/HaploidJS/haploid"
+      alt="GitHub stars"
+    />
+  </a>
+  <a
+    href="https://github.com/HaploidJS/haploidjs.github.io/actions/workflows/github-pages.yml"
+    rel="noreferrer"
+  >
+    <img
+      src="https://github.com/HaploidJS/haploidjs.github.io/actions/workflows/github-pages.yml/badge.svg"
+      alt="构建状态"
+    />
+  </a>
+</div>
+
 <CardGrid>
   <Card title="并发调度" icon="rocket">
     唯一激活代际仲裁，过期请求让位，拒绝串行队列。
@@ -25,6 +49,9 @@ import { Card, CardGrid } from "@astrojs/starlight/components";
   </Card>
   <Card title="保活与预载" icon="refresh">
     挂起而非卸载、空闲预加载、路由死循环检测。
+  </Card>
+  <Card title="多实例嵌套" icon="code-branch">
+    同一页面并行运行多个互相嵌套的实例，各自独立路由与销毁。
   </Card>
 </CardGrid>
 

@@ -105,7 +105,7 @@ export function findProblems(distDir) {
     }
 
     // Both locale landings are required.
-    for (const landing of ['src/pages/index.astro', 'src/content/docs/zh/index.mdx']) {
+    for (const landing of ['src/content/docs/index.mdx', 'src/content/docs/zh/index.mdx']) {
         if (!fs.existsSync(path.join(root, landing))) {
             problems.push(`missing locale landing: ${landing}`);
         }
