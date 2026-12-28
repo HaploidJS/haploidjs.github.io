@@ -42,8 +42,15 @@ export function generateRedirectPage(target) {
 `;
 }
 
-export function writeRedirects(mappings, outDir) {
+export function writeRedirects(mappings, outDir, { existingTargets = new Set() } = {}) {
     for (const { from, to } of mappings) {
+        // A legacy `<page>.html` file would be served instead of the clean URL's
+        // directory index by GitHub Pages, trapping it in a self-redirect loop.
+        if (existingTargets.has(to)) {
+            console.log(`skip ${from} -> ${to} (clean URL already has a real page)`);
+            continue;
+        }
+
         let relative = from.replace(/^\/+/, '');
 
         if (relative.endsWith('/')) {
@@ -57,11 +64,26 @@ export function writeRedirects(mappings, outDir) {
     }
 }
 
+function collectExistingTargets(distDir) {
+    const existing = new Set();
+
+    for (const { to } of P1_REDIRECTS) {
+        const indexFile = path.join(distDir, `${to.replace(/^\/+/, '')}/index.html`);
+
+        if (fs.existsSync(indexFile)) {
+            existing.add(to);
+        }
+    }
+
+    return existing;
+}
+
 function main(argv) {
     const outDir = argv[2] && !argv[2].startsWith('--') ? argv[2] : path.resolve('public');
+    const distDir = argv.includes('--dist') ? path.resolve(argv[argv.indexOf('--dist') + 1]) : path.resolve('dist');
 
-    writeRedirects(P1_REDIRECTS, outDir);
-    console.log(`wrote ${P1_REDIRECTS.length} redirect pages to ${outDir}`);
+    writeRedirects(P1_REDIRECTS, outDir, { existingTargets: collectExistingTargets(distDir) });
+    console.log(`redirects written to ${outDir} (conflicting pages skipped)`);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

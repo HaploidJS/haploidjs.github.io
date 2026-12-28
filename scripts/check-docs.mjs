@@ -57,16 +57,24 @@ function parityKeys(pages) {
 export function findProblems(distDir) {
     const problems = [];
 
-    for (const { from } of P1_REDIRECTS) {
+    for (const { from, to } of P1_REDIRECTS) {
         let relative = from.replace(/^\/+/, '');
 
         if (relative.endsWith('/')) {
             relative += 'index.html';
         }
 
-        if (!fs.existsSync(path.join(publicDir, relative))) {
-            problems.push(`missing redirect page for ${from}`);
+        if (fs.existsSync(path.join(publicDir, relative))) {
+            continue;
         }
+
+        // Legal skip: the clean URL already has a real page, so emitting the
+        // legacy .html file would shadow it on GitHub Pages.
+        if (fs.existsSync(path.join(distDir, `${to.replace(/^\/+/, '')}/index.html`))) {
+            continue;
+        }
+
+        problems.push(`missing redirect page for ${from}`);
     }
 
     const english = listPages(docsDir).filter(page => !page.startsWith('/zh/'));
