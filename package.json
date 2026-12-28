@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "postbuild": "node scripts/generate-redirects.mjs",
+    "postbuild": "node scripts/generate-redirects.mjs && node scripts/build-changelog.mjs",
     "preview": "astro preview",
     "format": "prettier --write .",
     "migrate:asides": "node scripts/convert-asides.mjs",
