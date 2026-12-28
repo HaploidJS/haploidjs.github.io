@@ -1,0 +1,48 @@
+/**
+ * Console-dark visual direction for the spike.
+ * Accent palette is sampled from the haploid logo (amber/orange → violet).
+ */
+
+:root {
+  /* Light mode stays quiet so dark mode is the statement. */
+  --sl-color-accent: #e36b00;
+  --sl-color-accent-high: #ffb26b;
+  --sl-color-accent-low: #ffe2c4;
+
+  --sl-font: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --sl-font-mono:
+    "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+
+:root[data-theme="dark"] {
+  --sl-color-bg: #0a0c10;
+  --sl-color-bg-nav: #0d1017;
+  --sl-color-bg-sidebar: #0d1017;
+  --sl-color-bg-inline-code: #161b26;
+  --sl-color-hairline: #1e2531;
+  --sl-color-text: #e6e9f0;
+  --sl-color-text-muted: #9aa4b2;
+
+  --sl-color-accent: #ff8a3d;
+  --sl-color-accent-high: #ffc08a;
+  --sl-color-accent-low: #3a1e05;
+
+  color-scheme: dark;
+}
+
+/* The landing page reads like a console surface. */
+.surface {
+  border: 1px solid var(--sl-color-hairline);
+  background:
+    radial-gradient(
+      120% 120% at 10% 0%,
+      rgba(255, 138, 61, 0.14),
+      transparent 55%
+    ),
+    linear-gradient(180deg, #0d1017 0%, #0a0c10 100%);
+}
+
+.console-prompt::before {
+  content: "❯ ";
+  color: var(--sl-color-accent);
+}
