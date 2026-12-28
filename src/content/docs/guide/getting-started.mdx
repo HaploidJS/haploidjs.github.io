@@ -1,0 +1,65 @@
+---
+title: Getting started
+description: Install haploid, create your first container, and register applications in five minutes.
+---
+
+import { Aside } from "@astrojs/starlight/components";
+
+<Aside type="note">
+  Assumes basic knowledge of git, npm, TypeScript, and browser APIs such as
+  `document`, `history` and `localStorage`.
+</Aside>
+
+## Installation
+
+```bash
+npm i haploid --save
+# or: yarn add haploid / pnpm add haploid
+```
+
+Or load it directly from a CDN (UMD):
+
+```html
+<script src="//unpkg.com/haploid@latest/dist/haploid.umd.min.js"></script>
+```
+
+## Create the host application
+
+haploid supports **multi-instances**: a _Container_ represents one instance and locks a unique DOM mount point.
+
+```ts
+import { ManualContainer, RouterContainer } from "haploid";
+
+const manual = new ManualContainer({ name: "sidebar", root: ".sidebar" });
+const router = new RouterContainer({ name: "content", root: ".content" });
+```
+
+Two built-in containers exist: `ManualContainer` (you call `activateApp(name)`) and `RouterContainer` (activation follows the URL; call `run()`). The trigger is the only difference — a custom container can implement other triggers.
+
+## Register applications
+
+Registration mirrors single-spa, including `customProps` and `activeWhen`:
+
+```ts
+router.registerApps<{ username: string }>([
+  {
+    name: "foo",
+    entry: "https://foo.com/entry",
+    activeWhen: "/foo",
+    customProps: { username: "jake" },
+  },
+]);
+```
+
+Entries can be HTML, JSON (assets map) or JS, and the module format can be `global`, `umd`, `esm` or `module`.
+
+## What happens on navigation
+
+1. The container resolves the entry into scripts/styles and normalises them into nodes.
+2. It stops the previously mounted apps, then starts the winner.
+3. Every stage is bounded by [timeouts](/advanced/timeouts), and stale activations yield to newer ones through directive arbitration.
+
+## Next steps
+
+- [Migrate from single-spa](/guide/migration-from-single-spa)
+- [Register apps](/guide/register-app)

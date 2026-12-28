@@ -1,0 +1,54 @@
+---
+title: Migrate from single-spa
+description: Reuse your single-spa lifecycle wrappers while replacing the container; what changes and what you gain.
+---
+
+haploid implements the single-spa lifecycle contract, so existing `single-spa-vue` / `single-spa-react` wrappers keep working. Migration is mostly about the container.
+
+## Lifecycle mapping
+
+| single-spa                        | haploid                             |
+| --------------------------------- | ----------------------------------- |
+| `bootstrap` / `mount` / `unmount` | same names on `app.lifecycle.hooks` |
+| custom props update               | `update`                            |
+| `unloadApplication`               | destroy and re-register (ADR-0010)  |
+
+## Replace the container
+
+```ts
+// single-spa
+registerApplication({ name: "foo", app, activeWhen: "/foo", customProps });
+start();
+```
+
+```ts
+import { RouterContainer } from "haploid";
+
+const container = new RouterContainer({ name: "root", root: "#app" });
+
+container.registerApps([
+  {
+    name: "foo",
+    entry: "https://cdn/foo.json",
+    activeWhen: "/foo",
+    lifecycle: app,
+  },
+]);
+
+container.run();
+```
+
+Use `ManualContainer.activateApp(name)` when activation is driven by your own logic. Note that `AppAPI` intentionally does not expose `start`/`stop`/`unload`; those live on the internal `App` used by containers (ADR-0007).
+
+## What you gain
+
+- **Concurrent scheduling** with unique activation generations instead of a serial queue.
+- **Async navigation cancelation** and **router dead-loop detection**.
+- **Preload**, **keep-alive**, and per-stage [timeouts](/advanced/timeouts).
+- Richer entries: HTML / JSON(assetsMap) × `global` / `umd` / `esm` / `module`.
+
+## Caveats
+
+- `RouterContainer` patches `history.pushState/replaceState` and captures routing listeners; call `router.dispose()` before handing the host window over (ADR-0008).
+- Global-style scripts must assign a **new** global property, matching single-spa's global export expectation.
+- Failed apps enter `SKIP_BECAUSE_BROKEN`, which refuses to restart; recover by re-registering, or retry loads through `encounterLoadingSourceCodeFailure` (ADR-0010).
