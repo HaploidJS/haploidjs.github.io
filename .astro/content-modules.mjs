@@ -1,5 +1,8 @@
 
 export default new Map([
+["src/content/docs/advanced/destroy.mdx", () => import("astro:content-layer-deferred-module?astro%3Acontent-layer-deferred-module=&fileName=src%2Fcontent%2Fdocs%2Fadvanced%2Fdestroy.mdx&astroContentModuleFlag=true")],
+["src/content/docs/advanced/nest.mdx", () => import("astro:content-layer-deferred-module?astro%3Acontent-layer-deferred-module=&fileName=src%2Fcontent%2Fdocs%2Fadvanced%2Fnest.mdx&astroContentModuleFlag=true")],
+["src/content/docs/advanced/restorability.mdx", () => import("astro:content-layer-deferred-module?astro%3Acontent-layer-deferred-module=&fileName=src%2Fcontent%2Fdocs%2Fadvanced%2Frestorability.mdx&astroContentModuleFlag=true")],
 ["src/content/docs/advanced/timeouts.mdx", () => import("astro:content-layer-deferred-module?astro%3Acontent-layer-deferred-module=&fileName=src%2Fcontent%2Fdocs%2Fadvanced%2Ftimeouts.mdx&astroContentModuleFlag=true")],
 ["src/content/docs/api.mdx", () => import("astro:content-layer-deferred-module?astro%3Acontent-layer-deferred-module=&fileName=src%2Fcontent%2Fdocs%2Fapi.mdx&astroContentModuleFlag=true")],
 ["src/content/docs/changelog.mdx", () => import("astro:content-layer-deferred-module?astro%3Acontent-layer-deferred-module=&fileName=src%2Fcontent%2Fdocs%2Fchangelog.mdx&astroContentModuleFlag=true")],
@@ -12,6 +15,9 @@ export default new Map([
 ["src/content/docs/guide/register-app.mdx", () => import("astro:content-layer-deferred-module?astro%3Acontent-layer-deferred-module=&fileName=src%2Fcontent%2Fdocs%2Fguide%2Fregister-app.mdx&astroContentModuleFlag=true")],
 ["src/content/docs/guide/router-dead-loop-detect.mdx", () => import("astro:content-layer-deferred-module?astro%3Acontent-layer-deferred-module=&fileName=src%2Fcontent%2Fdocs%2Fguide%2Frouter-dead-loop-detect.mdx&astroContentModuleFlag=true")],
 ["src/content/docs/guide/sandbox.mdx", () => import("astro:content-layer-deferred-module?astro%3Acontent-layer-deferred-module=&fileName=src%2Fcontent%2Fdocs%2Fguide%2Fsandbox.mdx&astroContentModuleFlag=true")],
+["src/content/docs/zh/advanced/destroy.mdx", () => import("astro:content-layer-deferred-module?astro%3Acontent-layer-deferred-module=&fileName=src%2Fcontent%2Fdocs%2Fzh%2Fadvanced%2Fdestroy.mdx&astroContentModuleFlag=true")],
+["src/content/docs/zh/advanced/nest.mdx", () => import("astro:content-layer-deferred-module?astro%3Acontent-layer-deferred-module=&fileName=src%2Fcontent%2Fdocs%2Fzh%2Fadvanced%2Fnest.mdx&astroContentModuleFlag=true")],
+["src/content/docs/zh/advanced/restorability.mdx", () => import("astro:content-layer-deferred-module?astro%3Acontent-layer-deferred-module=&fileName=src%2Fcontent%2Fdocs%2Fzh%2Fadvanced%2Frestorability.mdx&astroContentModuleFlag=true")],
 ["src/content/docs/zh/advanced/timeouts.mdx", () => import("astro:content-layer-deferred-module?astro%3Acontent-layer-deferred-module=&fileName=src%2Fcontent%2Fdocs%2Fzh%2Fadvanced%2Ftimeouts.mdx&astroContentModuleFlag=true")],
 ["src/content/docs/zh/guide/async-navigation-cancelation.mdx", () => import("astro:content-layer-deferred-module?astro%3Acontent-layer-deferred-module=&fileName=src%2Fcontent%2Fdocs%2Fzh%2Fguide%2Fasync-navigation-cancelation.mdx&astroContentModuleFlag=true")],
 ["src/content/docs/zh/guide/getting-started.mdx", () => import("astro:content-layer-deferred-module?astro%3Acontent-layer-deferred-module=&fileName=src%2Fcontent%2Fdocs%2Fzh%2Fguide%2Fgetting-started.mdx&astroContentModuleFlag=true")],
