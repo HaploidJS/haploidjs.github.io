@@ -92,16 +92,16 @@ entry: () => fetchEntry().then((url) => url);
 
 ## Common options
 
-| Option                                        | Purpose                                                |
-| --------------------------------------------- | ------------------------------------------------------ |
-| `name`                                        | Unique registration key                                |
-| `activeWhen`                                  | Route matcher for `RouterContainer`                    |
-| `customProps`                                 | Props injected into lifecycle functions                |
-| `preload` / `preloadDelay`                    | Idle-time preload (guide coming in P2)                 |
-| `keepAlive`                                   | Suspend instead of unmount (guide coming in P2)        |
-| `sandbox`                                     | Sandbox strategy for the app window                    |
-| `ignoreAsset`                                 | Predicate filtering matched assets                     |
-| `ignoreUnmountFailure`                        | Tolerate unmount failures                              |
-| `presetHeadHTML` / `presetBodyHTML` / `title` | Host DOM scaffolding                                   |
-| `timeouts`                                    | Per-stage budgets (see [Timeouts](/advanced/timeouts)) |
-| `maxLoadRetryTimes`                           | Loading retry budget                                   |
+| Option                                        | Purpose                                                          |
+| --------------------------------------------- | ---------------------------------------------------------------- |
+| `name`                                        | Unique registration key                                          |
+| `activeWhen`                                  | Route matcher for `RouterContainer`                              |
+| `customProps`                                 | Props injected into lifecycle functions                          |
+| `preload` / `preloadDelay`                    | Idle-time preload (see [Preload](/guide/preload))                |
+| `keepAlive`                                   | Suspend instead of unmount (see [Keep-alive](/guide/keep-alive)) |
+| `sandbox`                                     | Sandbox strategy for the app window                              |
+| `ignoreAsset`                                 | Predicate filtering matched assets                               |
+| `ignoreUnmountFailure`                        | Tolerate unmount failures                                        |
+| `presetHeadHTML` / `presetBodyHTML` / `title` | Host DOM scaffolding                                             |
+| `timeouts`                                    | Per-stage budgets (see [Timeouts](/advanced/timeouts))           |
+| `maxLoadRetryTimes`                           | Loading retry budget                                             |
