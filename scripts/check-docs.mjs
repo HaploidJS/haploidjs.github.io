@@ -54,6 +54,11 @@ function parityKeys(pages) {
     );
 }
 
+/**
+ * Generated, language-neutral pages (English-only by design, ADR-0004 decision).
+ */
+const LANGUAGE_NEUTRAL_PAGES = new Set(['/changelog', '/api']);
+
 export function findProblems(distDir) {
     const problems = [];
 
@@ -81,8 +86,12 @@ export function findProblems(distDir) {
     // Chinese locale landings live at /zh/index and are exempt from parity.
     const chinese = listPages(path.join(docsDir, 'zh')).filter(page => page !== '/index');
 
-    const englishKeys = parityKeys(english);
-    const chineseKeys = parityKeys(chinese.map(page => `/zh${page}`));
+    const englishKeys = new Set(Array.from(parityKeys(english)).filter(page => !LANGUAGE_NEUTRAL_PAGES.has(page)));
+    const chineseKeys = new Set(
+        Array.from(parityKeys(chinese.map(page => `/zh${page}`))).filter(
+            page => !LANGUAGE_NEUTRAL_PAGES.has(page.replace(/^\/zh/, ''))
+        )
+    );
 
     for (const page of [...englishKeys].sort()) {
         if (!chineseKeys.has(`/zh${page}`)) {
