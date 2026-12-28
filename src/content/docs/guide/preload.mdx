@@ -1,0 +1,52 @@
+---
+title: Preload
+description: Idle-time preloading of sub-application resources, at app or container level.
+---
+
+import { Aside } from "@astrojs/starlight/components";
+
+Some applications are much more likely to be used next. Preloading fetches their JS/CSS and lifecycle functions ahead of the navigation so the activation feels instant.
+
+## Per-application preload
+
+```ts
+container.registerApp({
+  name: "foo",
+  entry: "https://foo.com/entry",
+  activeWhen: "/foo",
+  preload: true,
+  preloadDelay: 1000, // delay in ms before starting; default 0
+});
+```
+
+Preload runs inside `requestIdleCallback` (with a timeout fallback), so it does not compete with foreground work. If the user activates the app while a preload is running, the same loading process is reused. A failed preload never blocks a later real activation.
+
+## Container-level strategy
+
+The container `preload` option only applies to apps that did not set their own:
+
+| Value                                    | Behaviour                                     |
+| ---------------------------------------- | --------------------------------------------- |
+| `true` / `false`                         | Force every eligible app to (not) preload     |
+| `'auto'`                                 | Preload based on visit popularity (see below) |
+| `{ max, expire, factor, top, onExceed }` | Tune the popularity cache                     |
+
+```ts
+new ManualContainer({
+  name: "root",
+  root: "#app",
+  preload: "auto",
+});
+```
+
+With `'auto'`, haploid keeps an LRU-like record in **localStorage**, scores each app by how recently it was started, and preloads the most promising ones the next time they are registered.
+
+- `max` — max recorded entries (default 30)
+- `expire` — record lifetime (default 7 days)
+- `factor` — weight-convergence coefficient (default 0.1); smaller converges faster
+- `top` — how many apps may be preloaded per pass (default 5)
+- `onExceed(key)` — called when an entry overflows the cache
+
+Popularity is computed as `f(x) = expire / (x + expire * factor)` where `x` is the time since the app's last `afterstart`.
+
+<Aside type="note">Custom convergence functions are not supported yet.</Aside>
