@@ -3,6 +3,8 @@ title: 保活
 description: 隐藏而非销毁：suspend/resume 语义与 DOM 保留选项。
 ---
 
+import { Aside } from "@astrojs/starlight/components";
+
 类似 Vue 的 `<KeepAlive>`，haploid 可以在路由切换时保留子应用 DOM 而不销毁实例。通过 `keepAlive` 开启：
 
 ```ts
