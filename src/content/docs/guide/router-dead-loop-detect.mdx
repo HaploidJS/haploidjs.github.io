@@ -3,6 +3,8 @@ title: Router dead-loop detection
 description: Guarding against history push/replace storms and accidental redirect loops.
 ---
 
+import { Aside } from "@astrojs/starlight/components";
+
 Routing loops usually come from wrong hops. Browsers block dead loop jumps in the address bar, while loops created through `history.pushState/replaceState` end up overflowing the JS stack.
 
 haploid detects them heuristically: it watches programmatic `pushState`/`replaceState` calls over the last second and flags a routing exception when either happens:
