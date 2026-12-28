@@ -1,0 +1,41 @@
+---
+title: CSS processing
+description: "How haploid rewrites asset URLs in sub-app styles and what it cannot process."
+---
+
+import { Aside } from "@astrojs/starlight/components";
+
+Like most micro-frontend frameworks, haploid loads the sub-app's CSS by creating a `<style>` element. During this process it:
+
+- rewrites references (fonts, images…) according to `urlRewrite()`;
+- strips `@charset` statements.
+
+<Aside type="caution">
+  Avoid `@import`: imported CSS is not processed by haploid.
+</Aside>
+
+## Two processing strategies
+
+**Browser parsing** (default) uses the browser's own CSS engine (`document.querySelector('style').sheet.rules`). Pros: best parsing fidelity, accurate rule types and selectors. Cons: rule content cannot be parsed further, rules get merged, and ambiguous shorthands can be destructive:
+
+```css
+/* input */
+#content {
+  background: var(--color);
+  background-repeat: no-repeat;
+}
+/* browser normalised it into longhands, breaking var() usage */
+```
+
+**Pure string matching** (`dropURLFixInCSSByStyleSheet: true`) avoids that normalisation; enable it if your styles depend on such shorthands.
+
+```ts
+container.registerApp({
+  name: "foo",
+  entry: "https://foo.com/entry",
+  activeWhen: "/foo",
+  dropURLFixInCSSByStyleSheet: true,
+});
+```
+
+Prefer writing unambiguous CSS; use the fallback only when compatibility requires it.

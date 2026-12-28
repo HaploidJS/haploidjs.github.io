@@ -1,0 +1,37 @@
+---
+title: CSS 处理
+description: "haploid 如何重写子应用样式中的资源地址，以及它的处理边界。"
+---
+
+与多数微前端框架一样，haploid 通过创建 `<style>` 元素加载子应用 CSS。过程中会：
+
+- 按 `urlRewrite()` 重写字体、图片等引用；
+- 移除 `@charset` 声明。
+
+> **注意**：不建议使用 `@import`——被导入的 CSS 不会经过 haploid 处理。
+
+## 两种处理策略
+
+**浏览器解析**（默认）借助浏览器 CSS 引擎（`style.sheet.rules`）：解析保真度最好、规则类型与选择器准确；但无法进一步解析规则内容，且会合并规则，遇到歧义写法可能有破坏性：
+
+```css
+/* 输入 */
+#content {
+  background: var(--color);
+  background-repeat: no-repeat;
+}
+/* 浏览器归一化为长属性，破坏 var() 用法 */
+```
+
+**纯字符串匹配**（`dropURLFixInCSSByStyleSheet: true`）避免上述归一化；当你的样式依赖此类缩写时必须启用：
+
+```ts
+container.registerApp({
+  name: "foo",
+  entry: "https://foo.com/entry",
+  activeWhen: "/foo",
+  dropURLFixInCSSByStyleSheet: true,
+});
+```
+
+推荐书写无歧义的 CSS；仅在兼容性需要时使用回退开关。

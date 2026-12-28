@@ -1,0 +1,46 @@
+---
+title: 资源抓取
+description: "入口与静态资源的请求参数，可按应用或按资源类型设置。"
+---
+
+主应用加载子应用通常分两个串行阶段，各自可设置请求参数。
+
+## 加载入口
+
+使用 `entry.requestInit`：
+
+```ts
+container.registerApp({
+  name: "foo",
+  entry: {
+    url: "https://foo.com/entry",
+    requestInit: { credentials: "include" } as RequestInit,
+  },
+  activeWhen: "/foo",
+  lifecycle,
+});
+```
+
+## 加载静态资源
+
+使用 `fetchResourceOptions`：
+
+```ts
+container.registerApp({
+  name: "foo",
+  entry: "https://foo.com/entry",
+  activeWhen: "/foo",
+  lifecycle,
+  fetchResourceOptions: { credentials: "include" } as RequestInit,
+});
+```
+
+也可以按 URL 决定：
+
+```ts
+fetchResourceOptions: (src: string): RequestInit => ({
+    credentials: src.startsWith('https://cdn.example.com') ? 'omit' : 'include',
+}),
+```
+
+重试策略见[可恢复性](/zh/advanced/restorability)。

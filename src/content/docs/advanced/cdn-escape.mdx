@@ -1,0 +1,55 @@
+---
+title: CDN scheduling
+description: "Switching CDN domains at runtime with urlRewrite, plus sandbox-aware public path setup."
+---
+
+**CDN scheduling** is the ability to dynamically switch the domain serving your static resources on a CDN — to react to failures or balance load.
+
+The simplest server-side version is a text substitution of the domain in HTML. With incremental downloads, JS also needs to know the new domain; one classic trick is an inline variable in the HTML:
+
+```html
+<script>
+  var __cdn_prefix = "//original-cdn-domain-to-replace.com";
+</script>
+```
+
+Under micro-frontend, haploid gives you a single knob per sub-app: `urlRewrite`.
+
+```ts
+container.registerApp({
+  name: "foo",
+  entry: "https://foo.com/entry",
+  activeWhen: "/foo",
+  urlRewrite: (url) =>
+    url.replace("//original-cdn-domain-to-replace.com", "//replacement.com"),
+  lifecycle,
+});
+```
+
+## Making the sub-app aware
+
+Without a sandbox, read the prefix from the global:
+
+```js
+// set-public-path.js
+__webpack_public_path__ = window.__cdn_prefix + "/static/";
+```
+
+With a sandbox, either let `__cdn_prefix` escape explicitly, or inject it as an env variable:
+
+```ts
+container.registerApp({
+  name: "foo",
+  entry: "https://foo.com/entry",
+  activeWhen: "/foo",
+  urlRewrite: (url) =>
+    url.replace("//original-cdn-domain-to-replace.com", "//replacement.com"),
+  escapeVariables: ["__cdn_prefix"],
+  envVariables: { __CDN_DOMAIN__: window.__cdn_prefix },
+  lifecycle,
+});
+```
+
+```js
+__webpack_public_path__ = __CDN_DOMAIN__ + "/static/";
+```
