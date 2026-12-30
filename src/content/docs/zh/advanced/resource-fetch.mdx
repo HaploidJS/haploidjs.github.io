@@ -44,3 +44,37 @@ fetchResourceOptions: (src: string): RequestInit => ({
 ```
 
 重试策略见[可恢复性](/zh/advanced/restorability)。
+
+## 共享依赖
+
+应用通常各自打包一份 vendor 库。要共享同一份，应用构建时需要把它 externalize，宿主再声明怎么拿：
+
+```ts
+new RouterContainer({
+  name: "root",
+  root: "#app",
+  externals: {
+    // 整个宿主只加载一次，然后交给每个应用
+    react: { src: "https://cdn.example.com/react.js", global: "React" },
+    // 或者宿主已有的值
+    "my-lib": window.MyLib,
+  },
+});
+```
+
+- 无论多少个应用、容器或 haploid bundle 请求，脚本只**抓取并执行一次**。
+- 容器里每个应用的 `externals` 都会合并这一份；应用可以用自己的 `externals` 覆盖某个键。
+- 应用的 UMD 入口通过 `require("react")` 拿到它。
+- 脚本没有暴露声明的 global 时，加载会以一条点名的错误失败。
+
+不放在容器上、而是按应用声明也可以：
+
+```ts
+container.registerApp({
+  name: "foo",
+  entry: "...",
+  activeWhen: "/foo",
+  lifecycle,
+  externals: { react: window.React },
+});
+```

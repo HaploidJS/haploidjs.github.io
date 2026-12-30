@@ -44,3 +44,40 @@ fetchResourceOptions: (src: string): RequestInit => ({
 ```
 
 Retries are covered separately by [restorability](/advanced/restorability).
+
+## Shared dependencies
+
+Apps usually ship their own copy of a vendor library. To share one copy, the app's build must
+externalize it, and the host declares how to get it:
+
+```ts
+new RouterContainer({
+  name: "root",
+  root: "#app",
+  externals: {
+    // loaded once for the whole host, then handed to every app
+    react: { src: "https://cdn.example.com/react.js", global: "React" },
+    // or a value the host already has
+    "my-lib": window.MyLib,
+  },
+});
+```
+
+- The script is fetched and evaluated **once**, however many apps, containers or bundles of
+  haploid ask for it.
+- Every app of the container gets it merged into its `externals`; an app can override a key
+  with its own `externals`.
+- An app's UMD entry receives it through `require("react")`.
+- If the script does not expose the declared global, the load fails with an error naming it.
+
+Without the container option, declare it per app:
+
+```ts
+container.registerApp({
+  name: "foo",
+  entry: "...",
+  activeWhen: "/foo",
+  lifecycle,
+  externals: { react: window.React },
+});
+```

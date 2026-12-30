@@ -9,7 +9,7 @@ description: "关于 CSS 隔离、沙箱与调试的高频问题。"
 
 ## ESM 能用沙箱吗？
 
-理论可行但当前不实用：需要自行解析并改写 ESM 模块图。非 ESM（UMD/global）入口可被[沙箱](/zh/guide/sandbox)覆盖；ESM + 沙箱视为不支持。
+**不含 import 的模块可以**：haploid 会把它转成经典脚本，在 shadow 的 globals 生效期间同步求值，于是它看到的是沙箱里的 `window` 而不是宿主的。带 `import`（或 `import.meta`、`export *`、re-export）的模块不行，会被拒绝并给出原因。打包后的入口通常没有 import，所以常见路径是通的。
 
 > 对 ESM 和 UMD 都要谨慎对不受你控制的子应用开启沙箱（例如其他团队维护的应用）。
 
@@ -25,7 +25,17 @@ localStorage.debug = "haploid(*):*";
 
 ## 激活没有发生？
 
-常见原因：`activeWhen` 与当前位置不匹配；容器未 `run()`；应用处于 `SKIP_BECAUSE_BROKEN`（销毁后重新注册）；导航被 `cancelActivateApp` 否决。日志会指出具体触发点。
+问容器。`container.diagnostics` 是一份冻结的快照，里面有最近的决策和每个应用的状态：
+
+```js
+container.diagnostics.decisions; // 新的在前
+// { at, app, decision, duration, redirectUrl?, error? }
+// decision: activated | no-app | vetoed | redirected | superseded | failed
+
+container.diagnostics.apps; // 每个已注册应用的 { name, state, directive }
+```
+
+`no-app` 表示没有应用匹配 `activeWhen`（或指定的应用没注册），`vetoed` 表示被 `cancelActivateApp` 否决，`redirected` 带改道地址，`superseded` 表示更新的激活赢了，`failed` 带错误。通过 DevTool：`window.__HAPLOID_DEV_TOOL__.containers` 里有所有存活的容器。
 
 ## 错误在哪里暴露？
 

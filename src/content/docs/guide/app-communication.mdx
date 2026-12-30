@@ -1,0 +1,61 @@
+---
+title: App communication
+description: How the applications of one host talk to each other.
+---
+
+import { Aside } from "@astrojs/starlight/components";
+
+Applications of the same host sometimes need to talk: one asks another to refresh, two of them
+share a cart, one needs a capability the other provides.
+
+## The hub
+
+Every container has a hub: the one place its applications meet. Each application gets its own
+view of it, injected into the application's environment, so it works for every kind of entry
+(UMD, global and ESM):
+
+```ts
+// Inside an application. `hub` is a free variable in the application's code.
+hub.on("cart:changed", ({ from, payload }) => {
+  console.log(`${from} changed the cart`, payload);
+});
+
+hub.send("cart:changed", { id: 1 });
+```
+
+- `hub.send(channel, payload)` sends to the **other** applications of the container.
+- `hub.on(channel, listener)` receives; the message says **who sent it** (`from`).
+- `hub.on` returns a function that stops listening; `hub.off(channel, listener)` does the same.
+- An application that is unloaded stops sending and receiving.
+
+## Two things the hub takes care of
+
+**Who sent it.** A message carries the name of the application that sent it, so a listener can
+tell the applications apart.
+
+**Who is still there.** When an application is unloaded, the container releases its view of the
+hub: it stops receiving, and its listeners are gone. Nothing has to be cleaned up by hand.
+
+<Aside type="caution">
+  Send plain data. All applications share one JavaScript realm, so a message can
+  carry objects - but each application has its own `window` and `document` (the
+  shadow), so a DOM node from one application means nothing in another.
+</Aside>
+
+## What it does not do
+
+- **Calling into another application.** An application cannot call a method of another one; the
+  hub broadcasts messages, it does not hand out capabilities. A capability registry can be built
+  on top of a channel later.
+- **Across containers.** A hub belongs to one container. To talk across containers, create a hub
+  of your own and hand it to the applications of both.
+
+```ts
+import { createHub } from "haploid";
+
+const hub = createHub();
+container.registerApps([
+  { name: "a", envVariables: { hub: hub.as("a") } },
+  { name: "b", envVariables: { hub: hub.as("b") } },
+]);
+```
