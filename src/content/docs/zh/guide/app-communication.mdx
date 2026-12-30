@@ -1,0 +1,55 @@
+---
+title: 应用之间的通信
+description: 同一个宿主里的应用如何互相说话。
+---
+
+import { Aside } from "@astrojs/starlight/components";
+
+同一个宿主里的应用有时需要互相说话：一个让另一个刷新、两个共享一个购物车、一个需要另一个提供的能力。
+
+## 信道（hub）
+
+每个容器都有一个 hub：它的应用相遇的唯一地方。每个应用拿到的是自己那份视图，会被注入
+应用的环境里——因此三种入口类型（UMD / global / ESM）都能用：
+
+```ts
+// 应用内部。`hub` 是应用代码里的一个自由变量。
+hub.on("cart:changed", ({ from, payload }) => {
+  console.log(`${from} 改了购物车`, payload);
+});
+
+hub.send("cart:changed", { id: 1 });
+```
+
+- `hub.send(channel, payload)` 发给容器里的**其他**应用。
+- `hub.on(channel, listener)` 收消息，消息带**发送者**（`from`）。
+- `hub.on` 返回一个退订函数；`hub.off(channel, listener)` 同理。
+- 应用被卸载后就不发不收了。
+
+## hub 替你管的两件事
+
+**谁发的**。消息带发送方的应用名，监听方能分清是谁。
+
+**谁还在**。应用卸载时容器会释放它的那份视图：它不再接收，它的监听器也没了——不需要手工清理。
+
+<Aside type="caution">
+  传纯数据。所有应用共用一个 JS realm，所以消息可以带对象；但每个应用有各自的
+  `window` 与 `document`（影子层），所以一个应用的 DOM
+  节点在另一个应用里没有意义。
+</Aside>
+
+## 它不做的事
+
+- **调用另一个应用的方法**。应用不能直接调另一个应用的方法；hub 广播消息，不发放能力。
+  能力注册表以后可以建在信道之上。
+- **跨容器**。一个 hub 属于一个容器。要跨容器通信，自己建一个 hub 注入两边即可。
+
+```ts
+import { createHub } from "haploid";
+
+const hub = createHub();
+container.registerApps([
+  { name: "a", envVariables: { hub: hub.as("a") } },
+  { name: "b", envVariables: { hub: hub.as("b") } },
+]);
+```
