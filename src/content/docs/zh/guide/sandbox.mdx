@@ -27,7 +27,7 @@ sandbox: {
 }
 ```
 
-> **注意**：沙箱不支持 ESM 格式的入口。
+> **说明**：**不含 import 的 ESM 入口可以**在沙箱里运行——haploid 会把它转成经典脚本，在 shadow 的 globals 生效期间求值，于是它看到的是沙箱里的 `window`。带 `import`（或 `import.meta`、`export *`、re-export）的模块会被拒绝并给出原因，详见 [FAQ](/zh/advanced/faq)。
 
 ## JS 执行
 

@@ -9,8 +9,8 @@ Routing loops usually come from wrong hops. Browsers block dead loop jumps in th
 
 haploid detects them heuristically: it watches programmatic `pushState`/`replaceState` calls over the last second and flags a routing exception when either happens:
 
-- more than **50** jumps in one second, or
-- more than **20** jumps to the **same path** in one second.
+- **50 or more** jumps in one second, or
+- **20 or more** jumps to the **same path** in one second.
 
 ## Observing detections
 

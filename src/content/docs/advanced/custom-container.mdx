@@ -17,11 +17,16 @@ class MessageContainer extends Container {
     this.onMessage = (event) => {
       const { appname, action } = event.data;
       if ("activateapp" === action && appname) {
-        this.activateAppByName(appname);
+        // The second argument says where the activation comes from.
+        void this.activateAppByName(appname, { source: "message" });
       }
     };
 
     window.addEventListener("message", this.onMessage, false);
+  }
+
+  public get [Symbol.toStringTag](): string {
+    return "MessageContainer";
   }
 
   public override destroy(): Promise<void> {

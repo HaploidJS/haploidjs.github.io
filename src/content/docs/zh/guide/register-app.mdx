@@ -61,6 +61,8 @@ interface AppAPI<AdditionalOptions, CustomProps> {
 
 以 `.json` 结尾或 `Content-Type` 含 `application/json` 时按 JSON 处理；目前仅支持以上两种结构。
 
+同一份 map 也可以通过 `assetsMap` 选项直接交进来，连这次请求都省掉。
+
 ### JS 入口
 
 无法描述 CSS；HTML/JSON 更合适时会优先按它们处理。
@@ -102,16 +104,24 @@ entry: () => fetchEntry().then((url) => url);
 
 ## 常用选项
 
-| 选项                                          | 用途                                           |
-| --------------------------------------------- | ---------------------------------------------- |
-| `name`                                        | 唯一注册名                                     |
-| `activeWhen`                                  | `RouterContainer` 的路由匹配                   |
-| `customProps`                                 | 注入生命周期函数的 props                       |
-| `preload` / `preloadDelay`                    | 空闲预加载（见[预加载](/zh/guide/preload)）    |
-| `keepAlive`                                   | 挂起而非卸载（见[保活](/zh/guide/keep-alive)） |
-| `sandbox`                                     | 应用 window 的沙箱策略                         |
-| `ignoreAsset`                                 | 过滤命中资源的谓词                             |
-| `ignoreUnmountFailure`                        | 容忍卸载失败                                   |
-| `presetHeadHTML` / `presetBodyHTML` / `title` | 宿主 DOM 脚手架                                |
-| `timeouts`                                    | 分阶段预算（见[超时](/zh/advanced/timeouts)）  |
-| `maxLoadRetryTimes`                           | 加载重试预算                                   |
+| 选项                                          | 用途                                                                                       |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `name`                                        | 唯一注册名                                                                                 |
+| `entry` / `assetsMap` / `lifecycle`           | 应用从哪里来（见[入口格式](#入口格式)）                                                    |
+| `activeWhen`                                  | `RouterContainer` 的路由匹配                                                               |
+| `customProps`                                 | 注入生命周期函数的 props                                                                   |
+| `preload` / `preloadDelay`                    | 空闲预加载（见[预加载](/zh/guide/preload)）                                                |
+| `keepAlive`                                   | 挂起而非卸载（见[保活](/zh/guide/keep-alive)）                                             |
+| `sandbox`                                     | 应用 window 的沙箱策略                                                                     |
+| `ignoreAsset`                                 | 过滤命中资源的谓词                                                                         |
+| `ignoreUnmountFailure`                        | 容忍卸载失败                                                                               |
+| `presetHeadHTML` / `presetBodyHTML` / `title` | 宿主 DOM 脚手架                                                                            |
+| `timeouts`                                    | 分阶段预算（见[超时](/zh/advanced/timeouts)）                                              |
+| `maxLoadRetryTimes` / `loadRetryTimeout`      | 加载重试预算与窗口（见[可恢复性](/zh/advanced/restorability)）                             |
+| `safe`                                        | 停下之前等加载/启动完成（见[安全模式](/zh/advanced/safe-mode)）                            |
+| `preserveHTML`                                | 把 HTML 入口的 HTML 作为预设保留（默认开）                                                 |
+| `portalElement`                               | 应用挂载进去的元素                                                                         |
+| `envVariables`                                | 注入应用环境的额外变量                                                                     |
+| `externals`                                   | 应用的 UMD 入口可以 `require` 的模块（见[资源加载](/zh/advanced/resource-fetch#共享依赖)） |
+| `urlRewrite`                                  | 改写资源 URL（见 [CDN 调度](/zh/advanced/cdn-escape)）                                     |
+| `fetchResourceOptions`                        | 入口与静态资源的请求参数                                                                   |

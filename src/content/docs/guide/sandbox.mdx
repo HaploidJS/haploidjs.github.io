@@ -35,8 +35,12 @@ container.registerApp({
 });
 ```
 
-<Aside type="caution">
-  The sandbox does **not** work for ESM-format entries.
+<Aside type="note">
+  An ESM entry whose module **does not import anything** works in the sandbox:
+  haploid turns it into a classic script and evaluates it while the shadow's
+  globals are in place, so it sees the sandboxed `window`. A module with an
+  `import` (or `import.meta`, `export *`, a re-export) is rejected with an error
+  saying so - see [the FAQ](/advanced/faq).
 </Aside>
 
 ## JS execution

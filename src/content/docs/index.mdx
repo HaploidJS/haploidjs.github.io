@@ -59,6 +59,18 @@ import { Card, CardGrid } from "@astrojs/starlight/components";
     Run multiple nested instances side by side, each with its own routing and
     teardown lifecycle.
   </Card>
+  <Card title="App communication" icon="comment-discussion">
+    Applications of a container talk through a hub: messages say who sent them,
+    and an unloaded app stops receiving.
+  </Card>
+  <Card title="Diagnosable" icon="bug">
+    `container.diagnostics` answers "why did my app not activate": the last
+    decisions and every app's state.
+  </Card>
+  <Card title="Shared dependencies" icon="package">
+    One declaration on the host loads a vendor library once and hands it to
+    every application.
+  </Card>
 </CardGrid>
 
 Haploid is a micro-frontend framework for **highly concurrent, multi-instance** scenarios: several nested app instances run in parallel on one page, with cancellable, arbitratable navigation and diagnosable, recoverable failures.

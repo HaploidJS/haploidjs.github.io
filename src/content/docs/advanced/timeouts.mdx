@@ -34,10 +34,17 @@ container.registerApp({
 A loading failure can be retried from a plugin hook:
 
 ```ts
-app.hooks.encounterLoadingSourceCodeFailure.tap("Retry", ({ count }) => {
-  return { retry: count < 3 };
+let failures = 0;
+
+// The hook takes no argument: return whether to retry the load.
+app.hooks.encounterLoadingSourceCodeFailure.tap("Retry", () => {
+  failures += 1;
+  return { retry: failures < 3 };
 });
 ```
+
+The built-in `RetryLoadingSourceCodePlugin` already does this: tune it with
+`maxLoadRetryTimes` and `loadRetryTimeout` (see [Restorability](/advanced/restorability)).
 
 Other stages are terminal: the app enters `SKIP_BECAUSE_BROKEN`, which refuses to start again; recover by destroying and re-registering the application, or by rebuilding the container.
 
