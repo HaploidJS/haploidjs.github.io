@@ -61,6 +61,8 @@ Semantic alternative to HTML; recommended for simple sub apps:
 
 Treated as JSON when the URL ends with `.json` or the response `Content-Type` contains `application/json`. Only these two shapes are supported today.
 
+The same map can be handed over directly as the `assetsMap` option, which skips the fetch entirely.
+
 ### JS entry
 
 No CSS description is available; use HTML or JSON when you need styles.
@@ -102,16 +104,24 @@ entry: () => fetchEntry().then((url) => url);
 
 ## Common options
 
-| Option                                        | Purpose                                                          |
-| --------------------------------------------- | ---------------------------------------------------------------- |
-| `name`                                        | Unique registration key                                          |
-| `activeWhen`                                  | Route matcher for `RouterContainer`                              |
-| `customProps`                                 | Props injected into lifecycle functions                          |
-| `preload` / `preloadDelay`                    | Idle-time preload (see [Preload](/guide/preload))                |
-| `keepAlive`                                   | Suspend instead of unmount (see [Keep-alive](/guide/keep-alive)) |
-| `sandbox`                                     | Sandbox strategy for the app window                              |
-| `ignoreAsset`                                 | Predicate filtering matched assets                               |
-| `ignoreUnmountFailure`                        | Tolerate unmount failures                                        |
-| `presetHeadHTML` / `presetBodyHTML` / `title` | Host DOM scaffolding                                             |
-| `timeouts`                                    | Per-stage budgets (see [Timeouts](/advanced/timeouts))           |
-| `maxLoadRetryTimes`                           | Loading retry budget                                             |
+| Option                                        | Purpose                                                                                                           |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `name`                                        | Unique registration key                                                                                           |
+| `entry` / `assetsMap` / `lifecycle`           | Where the app comes from (see [Entry formats](#entry-formats))                                                    |
+| `activeWhen`                                  | Route matcher for `RouterContainer`                                                                               |
+| `customProps`                                 | Props injected into lifecycle functions                                                                           |
+| `preload` / `preloadDelay`                    | Idle-time preload (see [Preload](/guide/preload))                                                                 |
+| `keepAlive`                                   | Suspend instead of unmount (see [Keep-alive](/guide/keep-alive))                                                  |
+| `sandbox`                                     | Sandbox strategy for the app window                                                                               |
+| `ignoreAsset`                                 | Predicate filtering matched assets                                                                                |
+| `ignoreUnmountFailure`                        | Tolerate unmount failures                                                                                         |
+| `presetHeadHTML` / `presetBodyHTML` / `title` | Host DOM scaffolding                                                                                              |
+| `timeouts`                                    | Per-stage budgets (see [Timeouts](/advanced/timeouts))                                                            |
+| `maxLoadRetryTimes` / `loadRetryTimeout`      | Loading retry budget and window (see [Restorability](/advanced/restorability))                                    |
+| `safe`                                        | Wait for loading/bootstrapping before stopping (see [Safe mode](/advanced/safe-mode))                             |
+| `preserveHTML`                                | Keep the HTML of an HTML entry as the preset (default on)                                                         |
+| `portalElement`                               | The element the app mounts into                                                                                   |
+| `envVariables`                                | Extra names in the app's environment                                                                              |
+| `externals`                                   | Modules the app's UMD entry can `require` (see [Resource fetching](/advanced/resource-fetch#shared-dependencies)) |
+| `urlRewrite`                                  | Rewrite asset URLs (see [CDN scheduling](/advanced/cdn-escape))                                                   |
+| `fetchResourceOptions`                        | Request options for the entry and static resources                                                                |

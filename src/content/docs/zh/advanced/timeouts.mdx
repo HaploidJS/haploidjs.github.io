@@ -34,10 +34,17 @@ container.registerApp({
 加载期失败可由插件钩子决定是否重试：
 
 ```ts
-app.hooks.encounterLoadingSourceCodeFailure.tap("Retry", ({ count }) => {
-  return { retry: count < 3 };
+let failures = 0;
+
+// 这个钩子没有参数：返回是否重试本次加载。
+app.hooks.encounterLoadingSourceCodeFailure.tap("Retry", () => {
+  failures += 1;
+  return { retry: failures < 3 };
 });
 ```
+
+内置的 `RetryLoadingSourceCodePlugin` 已经在做这件事：用 `maxLoadRetryTimes` 与
+`loadRetryTimeout` 调整（见[可恢复性](/zh/advanced/restorability)）。
 
 其它阶段为终止态：应用进入 `SKIP_BECAUSE_BROKEN`，拒绝再次启动；恢复方式是销毁后重新注册，或重建容器。
 

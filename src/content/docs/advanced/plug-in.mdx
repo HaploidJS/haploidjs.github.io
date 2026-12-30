@@ -32,7 +32,13 @@ Container hook:
 
 ```ts
 type ContainerHooks = {
-  afterrootready: AsyncSeriesBailHook<{ source: unknown }, void>;
+  // A notification, not a mechanism: `source` is the navigation for a routed
+  // activation and a string for a manual one. The activation itself is driven
+  // by ActivationRequest.onRootReady.
+  afterrootready: AsyncSeriesBailHook<
+    { source: string | RouterNavigation },
+    void
+  >;
 };
 
 container.hooks.afterrootready.tapPromise("any", ({ source }) => {});
@@ -89,7 +95,17 @@ type AppHooks = {
   >;
   resolveAssets: AsyncSeriesBailHook<
     void,
-    { html?: string; scripts: ScriptNode[]; styles: StyleNode[] } | void
+    {
+      scripts: ScriptNode[];
+      styles: StyleNode[];
+      // The fields the entry resolved, when it has them:
+      presetHeadHTML?: string;
+      presetBodyHTML?: string;
+      title?: string;
+      baseURI?: string;
+      lastModified?: string;
+      jsExportType?: JSExportType;
+    } | void
   >;
   resolveEnvVariables: AsyncSeriesWaterfallHook<
     Record<string, unknown>,

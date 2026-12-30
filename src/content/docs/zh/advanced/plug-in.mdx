@@ -31,6 +31,15 @@ container.off("appactivating", handler);
 容器钩子：
 
 ```ts
+type ContainerHooks = {
+  // 通知型，不是机制：`source` 在路由激活时是导航，在手动激活时是字符串。
+  // 激活本身由 ActivationRequest.onRootReady 推进。
+  afterrootready: AsyncSeriesBailHook<
+    { source: string | RouterNavigation },
+    void
+  >;
+};
+
 container.hooks.afterrootready.tapPromise("any", ({ source }) => {});
 ```
 
@@ -77,7 +86,17 @@ type AppHooks = {
   >;
   resolveAssets: AsyncSeriesBailHook<
     void,
-    { html?: string; scripts: ScriptNode[]; styles: StyleNode[] } | void
+    {
+      scripts: ScriptNode[];
+      styles: StyleNode[];
+      // 入口解析出的字段（有的话）：
+      presetHeadHTML?: string;
+      presetBodyHTML?: string;
+      title?: string;
+      baseURI?: string;
+      lastModified?: string;
+      jsExportType?: JSExportType;
+    } | void
   >;
   resolveEnvVariables: AsyncSeriesWaterfallHook<
     Record<string, unknown>,

@@ -53,6 +53,16 @@ import { Card, CardGrid } from "@astrojs/starlight/components";
   <Card title="多实例嵌套" icon="code-branch">
     同一页面并行运行多个互相嵌套的实例，各自独立路由与销毁。
   </Card>
+  <Card title="应用间通信" icon="comment-discussion">
+    同一容器里的应用通过 hub 通信：消息带发送者，卸载后即退订。
+  </Card>
+  <Card title="可诊断" icon="bug">
+    `container.diagnostics`
+    回答"应用为什么没被激活"：最近的决策与每个应用的状态。
+  </Card>
+  <Card title="共享依赖" icon="package">
+    宿主一份声明，一份 vendor 库只加载一次，交给每个应用。
+  </Card>
 </CardGrid>
 
 Haploid 是一个面向**高并发、多实例**场景的微前端框架：同一页面可以并行运行多个互相嵌套的应用实例，导航可取消、可仲裁，失败可诊断、可恢复。
