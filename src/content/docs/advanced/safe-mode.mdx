@@ -1,22 +1,20 @@
 ---
-title: Safe mode
-description: "Trade-off between fast suspend-style execution and waiting for in-flight work when stopping."
+title: 安全模式
+description: "在“快速挂起式执行”与“停止前等待在途工作”之间取舍。"
 ---
 
-import { Aside } from "@astrojs/starlight/components";
+子应用常常有较长异步生命周期。用户离开时，haploid 必须决定：立即中断，还是等应用先达到一致状态再卸载。
 
-Sub-applications often run long async lifecycles. When the user navigates away, haploid must decide: interrupt immediately, or wait for the app to become consistent first.
+## 默认（快速）行为
 
-## Default (fast) behaviour
+默认（`safe: false`）下，正在 mount/update 的应用可被**中途挂起**：
 
-By default (`safe: false`) a mounting/updating app can be **suspended mid-flight**:
+- 正在执行的生命周期阶段尽早中断；
+- 随后卸载并隐藏（或移除）。
 
-- the running lifecycle stage is interrupted as early as possible;
-- the app is then unmounted and hidden (or removed).
+导航更快，但子应用可能只完成了部分生命周期。能容忍部分副作用就保持默认。
 
-This keeps navigation snappy, but means a sub-app may have performed only part of its lifecycle when it disappears. If your app tolerates partial work, keep the default.
-
-## Enabling safe mode
+## 开启安全模式
 
 ```ts
 container.registerApp({
@@ -28,14 +26,11 @@ container.registerApp({
 });
 ```
 
-With `safe: true`, `waitForLoadingOrBootstrappingWhenStop` waits for loading/bootstrapping to finish before proceeding to stop/unmount. Navigation is slower, but the app is never torn down mid-stage.
+`safe: true` 时，`waitForLoadingOrBootstrappingWhenStop` 会等待加载/启动完成后再继续 stop/卸载。导航更慢，但不会在半阶段撕掉应用。
 
-<Aside type="note">
-  The option is implemented by the built-in `SafeModePlugin`. Apps without
-  `safe` keep the historical fast path.
-</Aside>
+> 该选项由内置 `SafeModePlugin` 实现；未声明 `safe` 的应用沿用历史快速路径。
 
-## Choosing
+## 如何选择
 
-- Long bootstraps that must not be half-applied (payments, forms with side effects) → `safe: true`.
-- Purely presentational apps where fast switching matters more → default.
+- bootstrap 较长且不能半途应用（支付、带副作用的表单）→ `safe: true`；
+- 纯展示型应用、切换速度优先 → 默认。

@@ -1,11 +1,11 @@
 ---
-title: Custom containers
-description: "Extending Container with your own activation trigger, beyond manual and routing."
+title: 自定义容器
+description: "以自定义触发条件扩展 Container，超越手动与路由两种内置方式。"
 ---
 
-haploid ships two containers: `ManualContainer` (you call `activateApp(name)`) and `RouterContainer` (activation follows the URL). A container has two jobs: register/manage a set of sub-applications (with DOM mount points), and drive their load/unload. The only essential difference between container types is the **trigger condition**.
+haploid 内置两种容器：`ManualContainer`（由你调用 `activateApp(name)`）与 `RouterContainer`（跟随 URL 激活）。容器的职责只有两件：注册并管理一组子应用（提供 DOM 挂载点），以及驱动其加载/卸载。不同容器之间唯一的本质区别是**触发条件**。
 
-If you have another trigger, extend `Container`. Example — a message-driven container:
+如果你的触发条件不同，继承 `Container` 即可。示例：消息驱动的容器。
 
 ```ts
 import { Container } from "haploid";
@@ -17,7 +17,7 @@ class MessageContainer extends Container {
     this.onMessage = (event) => {
       const { appname, action } = event.data;
       if ("activateapp" === action && appname) {
-        // The second argument says where the activation comes from.
+        // 第二个参数说明这次激活来自哪里
         void this.activateAppByName(appname, { source: "message" });
       }
     };
@@ -40,4 +40,4 @@ class MessageContainer extends Container {
 }
 ```
 
-Note the lifecycle discipline: always undo global registrations in `destroy()` so the container does not leak between pages.
+注意生命周期纪律：在 `destroy()` 中务必撤销全局注册，避免容器跨页面泄漏。

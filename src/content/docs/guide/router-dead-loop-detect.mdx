@@ -1,18 +1,16 @@
 ---
-title: Router dead-loop detection
-description: Guarding against history push/replace storms and accidental redirect loops.
+title: 路由死循环检测
+description: 防御 history push/replace 风暴与误配置导致的跳转死循环。
 ---
 
-import { Aside } from "@astrojs/starlight/components";
+路由循环通常源于错误的跳转配置。浏览器会拦截地址栏的死循环，而通过 `history.pushState/replaceState` 造成的死循环会导致 JS 调用栈溢出。
 
-Routing loops usually come from wrong hops. Browsers block dead loop jumps in the address bar, while loops created through `history.pushState/replaceState` end up overflowing the JS stack.
+haploid 以启发式方式检测：统计最近 1 秒内程序化 `pushState`/`replaceState` 的次数，满足任一条件即判定为路由异常：
 
-haploid detects them heuristically: it watches programmatic `pushState`/`replaceState` calls over the last second and flags a routing exception when either happens:
+- 1 秒内跳转达到 **50** 次；
+- 1 秒内跳转到**同一路径**达到 **20** 次。
 
-- **50 or more** jumps in one second, or
-- **20 or more** jumps to the **same path** in one second.
-
-## Observing detections
+## 监听检测事件
 
 ```ts
 import { getUniversalRouter } from "haploid";
@@ -22,15 +20,12 @@ getUniversalRouter().on("deadloopdetect", () => {
 });
 ```
 
-## Disabling detection
+## 关闭检测
 
-The router is a global singleton shared across instances (a prerequisite for multi-instance support), so the switch is global:
+路由模块是跨实例的全局单例（多实例支持的前提之一），因此开关是全局的：
 
 ```ts
 window.__HAPLOID_DISABLE_DEADLOOP_DETECT__ = true;
 ```
 
-<Aside type="caution">
-  With detection disabled, a misconfigured hop will no longer be contained — the
-  host should provide its own guard.
-</Aside>
+> **注意**：关闭后，误配置的跳转将不再被拦截，宿主需要自备防护。

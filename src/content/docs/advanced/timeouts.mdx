@@ -1,17 +1,17 @@
 ---
-title: Timeouts
-description: Per-stage time budgets and the recovery hooks that decide between retrying a load and giving up.
+title: 超时与恢复
+description: 分阶段时间预算，以及在“重试加载”和“终止”之间做选择的恢复钩子。
 ---
 
-Every stage has its own budget; failures surface through events instead of hanging forever.
+每个阶段都有独立预算；失败通过事件暴露，而不是无限等待。
 
-| Stage               | Option               |
-| ------------------- | -------------------- |
-| Loading source code | `timeouts.load`      |
-| `bootstrap`         | `timeouts.bootstrap` |
-| `mount`             | `timeouts.mount`     |
-| `update`            | `timeouts.update`    |
-| `unmount`           | `timeouts.unmount`   |
+| 阶段        | 选项                 |
+| ----------- | -------------------- |
+| 加载源码    | `timeouts.load`      |
+| `bootstrap` | `timeouts.bootstrap` |
+| `mount`     | `timeouts.mount`     |
+| `update`    | `timeouts.update`    |
+| `unmount`   | `timeouts.unmount`   |
 
 ```ts
 container.registerApp({
@@ -29,23 +29,23 @@ container.registerApp({
 });
 ```
 
-## Recovery
+## 恢复
 
-A loading failure can be retried from a plugin hook:
+加载期失败可由插件钩子决定是否重试：
 
 ```ts
 let failures = 0;
 
-// The hook takes no argument: return whether to retry the load.
+// 这个钩子没有参数：返回是否重试本次加载。
 app.hooks.encounterLoadingSourceCodeFailure.tap("Retry", () => {
   failures += 1;
   return { retry: failures < 3 };
 });
 ```
 
-The built-in `RetryLoadingSourceCodePlugin` already does this: tune it with
-`maxLoadRetryTimes` and `loadRetryTimeout` (see [Restorability](/advanced/restorability)).
+内置的 `RetryLoadingSourceCodePlugin` 已经在做这件事：用 `maxLoadRetryTimes` 与
+`loadRetryTimeout` 调整（见[可恢复性](/advanced/restorability)）。
 
-Other stages are terminal: the app enters `SKIP_BECAUSE_BROKEN`, which refuses to start again; recover by destroying and re-registering the application, or by rebuilding the container.
+其它阶段为终止态：应用进入 `SKIP_BECAUSE_BROKEN`，拒绝再次启动；恢复方式是销毁后重新注册，或重建容器。
 
-Failures are always surfaced through the `loaderror` / `starterror` / `stoperror` / `updateerror` events.
+失败始终通过 `loaderror` / `starterror` / `stoperror` / `updateerror` 事件暴露，宿主据此决定重试还是重建。

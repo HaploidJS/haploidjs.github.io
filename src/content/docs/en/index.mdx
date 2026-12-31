@@ -1,0 +1,180 @@
+---
+title: Haploid
+description: A high-concurrency, multi-instance micro-frontend framework compatible with the single-spa lifecycle.
+template: splash
+hero:
+  title: Run many micro-frontend apps in parallel on one page.
+  tagline: >-
+    <span class="hero-lead">A micro-frontend framework that keeps <strong>multiple nested app instances</strong> running at once — cancellable navigation, diagnosable failures.</span>
+    <small class="hero-terms">Compatible with the single-spa lifecycle · parallel scheduling · deterministic timeouts</small>
+    <span class="hero-badges">
+    <a href="https://www.npmjs.com/package/haploid" rel="noreferrer"><img class="badge-light" src="/badges/version-light.svg" alt="npm version" /><img class="badge-dark" src="/badges/version-dark.svg" alt="npm version" /></a>
+    <a href="https://www.npmjs.com/package/haploid" rel="noreferrer"><img class="badge-light" src="/badges/downloads-light.svg" alt="npm monthly downloads" /><img class="badge-dark" src="/badges/downloads-dark.svg" alt="npm monthly downloads" /></a>
+    <a href="https://github.com/HaploidJS/haploid" rel="noreferrer"><img class="badge-light" src="/badges/stars-light.svg" alt="GitHub stars" /><img class="badge-dark" src="/badges/stars-dark.svg" alt="GitHub stars" /></a>
+    <a href="https://github.com/HaploidJS/haploidjs.github.io/actions/workflows/github-pages.yml" rel="noreferrer"><img class="badge-light" src="/badges/ci-light.svg" alt="build status" /><img class="badge-dark" src="/badges/ci-dark.svg" alt="build status" /></a>
+    </span>
+  actions:
+    - text: Get started
+      link: /en/guide/getting-started
+      icon: right-arrow
+      variant: primary
+    - text: Migrate from single-spa
+      link: /en/guide/migration-from-single-spa
+      variant: secondary
+---
+
+import { Steps } from "@astrojs/starlight/components";
+import Capability from "../../../components/Capability.astro";
+
+## Run it in three steps
+
+<Steps>
+
+1. **Install haploid.**
+
+   ```bash
+   npm i haploid --save
+   ```
+
+2. **Create a container.** It mounts applications into a root element, so that element has to exist first.
+
+   ```ts
+   const router = new RouterContainer({ name: "content", root: ".content" });
+   ```
+
+3. **Register an application and start the router.**
+
+   ```ts
+   router.registerApp({
+     name: "foo",
+     activeWhen: "#/foo",
+     lifecycle: {
+       mount: async ({ domElement }) => {
+         domElement.innerHTML = "<h1>Hello from foo</h1>";
+       },
+       unmount: async ({ domElement }) => {
+         domElement.innerHTML = "";
+       },
+     },
+   });
+
+   router.run();
+   ```
+
+</Steps>
+
+Serve the folder over HTTP — the router matches against the URL — and open
+`http://localhost:3000/#/foo`. The container activates the application and
+mounts it into `.content`.
+
+## What it can do
+
+Haploid is a micro-frontend framework for **highly concurrent, multi-instance**
+scenarios: nested app instances run in parallel on one page, with cancellable
+navigation and diagnosable failures.
+
+<div class="capabilities">
+  <section class="capability-group">
+    <h3 class="capability-group-title">Scheduling &amp; lifecycle</h3>
+    <ul class="capability-list">
+      <Capability
+        href="/en/guide/principle/concurrent-scheduling"
+        icon="rocket"
+        title="Directive arbitration"
+      >
+        Stale requests yield to newer ones; a vetoed navigation never poisons
+        its predecessor.
+      </Capability>
+      <Capability
+        href="/en/advanced/timeouts"
+        icon="clock"
+        title="Deterministic timeouts"
+      >
+        Per-stage time budgets with recovery hooks, so failures stay visible and
+        recoverable.
+      </Capability>
+      <Capability
+        href="/en/guide/keep-alive"
+        icon="moon"
+        title="Keep-alive &amp; preload"
+      >
+        Suspend an app instead of unmounting it, and preload it while the
+        browser is idle.
+      </Capability>
+      <Capability
+        href="/en/guide/router-dead-loop-detect"
+        icon="warning"
+        title="Dead-loop detection"
+      >
+        The router refuses to spin forever: it detects a dead loop and reports
+        it.
+      </Capability>
+    </ul>
+  </section>
+  <section class="capability-group">
+    <h3 class="capability-group-title">
+      Instances, communication &amp; diagnostics
+    </h3>
+    <ul class="capability-list">
+      <Capability
+        href="/en/advanced/nest"
+        icon="code-branch"
+        title="Nested instances"
+      >
+        Nested instances side by side, each with its own routing and teardown.
+      </Capability>
+      <Capability
+        href="/en/advanced/resource-fetch#shared-dependencies"
+        icon="link"
+        title="Shared dependencies"
+      >
+        One declaration on the host loads a vendor library once for every
+        application.
+      </Capability>
+      <Capability
+        href="/en/guide/app-communication"
+        icon="comment-alt"
+        title="App communication"
+      >
+        Apps in a container talk through a hub: messages say who sent them.
+      </Capability>
+      <Capability
+        href="/en/advanced/faq"
+        icon="question-circle"
+        title="Diagnosable"
+      >
+        `container.diagnostics` answers why an app did not activate.
+      </Capability>
+    </ul>
+  </section>
+</div>
+
+## Next steps
+
+<div class="next-steps">
+  <p class="next-steps-lead">
+    Guides cover onboarding and principles; advanced docs cover plugins and
+    operations.
+  </p>
+  <ul class="next-steps-list">
+    <li>
+      <a href="/en/guide/getting-started">Getting started</a>
+      <span>Install, create a container, run your first app.</span>
+    </li>
+    <li>
+      <a href="/en/guide/migration-from-single-spa">Migrate from single-spa</a>
+      <span>What changes, and what stays the same.</span>
+    </li>
+    <li>
+      <a href="/en/api">API reference</a>
+      <span>Every export, generated from the framework source.</span>
+    </li>
+    <li>
+      <a href="/en/changelog">Changelog</a>
+      <span>Every release of the framework.</span>
+    </li>
+  </ul>
+  <p class="next-steps-note">
+    中文读者请看 <a href="/">中文文档</a>；本页是它的英文镜像。
+  </p>
+</div>

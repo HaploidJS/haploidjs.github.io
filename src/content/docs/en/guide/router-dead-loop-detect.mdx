@@ -1,0 +1,36 @@
+---
+title: Router dead-loop detection
+description: Guarding against history push/replace storms and accidental redirect loops.
+---
+
+import { Aside } from "@astrojs/starlight/components";
+
+Routing loops usually come from wrong hops. Browsers block dead loop jumps in the address bar, while loops created through `history.pushState/replaceState` end up overflowing the JS stack.
+
+haploid detects them heuristically: it watches programmatic `pushState`/`replaceState` calls over the last second and flags a routing exception when either happens:
+
+- **50 or more** jumps in one second, or
+- **20 or more** jumps to the **same path** in one second.
+
+## Observing detections
+
+```ts
+import { getUniversalRouter } from "haploid";
+
+getUniversalRouter().on("deadloopdetect", () => {
+  console.warn("routing loop detected");
+});
+```
+
+## Disabling detection
+
+The router is a global singleton shared across instances (a prerequisite for multi-instance support), so the switch is global:
+
+```ts
+window.__HAPLOID_DISABLE_DEADLOOP_DETECT__ = true;
+```
+
+<Aside type="caution">
+  With detection disabled, a misconfigured hop will no longer be contained — the
+  host should provide its own guard.
+</Aside>

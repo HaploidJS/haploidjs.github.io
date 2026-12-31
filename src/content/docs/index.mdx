@@ -1,78 +1,152 @@
 ---
 title: Haploid
-description: A high-concurrency, multi-instance micro-frontend framework compatible with the single-spa lifecycle.
+description: 高并发、多实例的微前端框架，兼容 single-spa 生命周期。
 template: splash
 hero:
-  tagline: Built for parallel scheduling, cancellable navigation and deterministic timeouts.
+  title: 在同一个页面上并行运行多个微前端应用。
+  tagline: >-
+    <span class="hero-lead">一个让<strong>多个嵌套应用实例</strong>并行运行的微前端框架——导航可取消，失败可诊断。</span>
+    <small class="hero-terms">兼容 single-spa 生命周期 · 并行调度 · 确定性超时</small>
+    <span class="hero-badges">
+    <a href="https://www.npmjs.com/package/haploid" rel="noreferrer"><img class="badge-light" src="/badges/version-light.svg" alt="npm 版本" /><img class="badge-dark" src="/badges/version-dark.svg" alt="npm 版本" /></a>
+    <a href="https://www.npmjs.com/package/haploid" rel="noreferrer"><img class="badge-light" src="/badges/downloads-light.svg" alt="npm 月下载量" /><img class="badge-dark" src="/badges/downloads-dark.svg" alt="npm 月下载量" /></a>
+    <a href="https://github.com/HaploidJS/haploid" rel="noreferrer"><img class="badge-light" src="/badges/stars-light.svg" alt="GitHub stars" /><img class="badge-dark" src="/badges/stars-dark.svg" alt="GitHub stars" /></a>
+    <a href="https://github.com/HaploidJS/haploidjs.github.io/actions/workflows/github-pages.yml" rel="noreferrer"><img class="badge-light" src="/badges/ci-light.svg" alt="构建状态" /><img class="badge-dark" src="/badges/ci-dark.svg" alt="构建状态" /></a>
+    </span>
   actions:
-    - text: Get started
+    - text: 快速上手
       link: /guide/getting-started
       icon: right-arrow
       variant: primary
-    - text: Migrate from single-spa
+    - text: 从 single-spa 迁移
       link: /guide/migration-from-single-spa
-      icon: external
+      variant: secondary
 ---
 
-import { Card, CardGrid } from "@astrojs/starlight/components";
+import { Steps } from "@astrojs/starlight/components";
+import Capability from "../../components/Capability.astro";
 
-<div class="hero-badges">
-  <a href="https://www.npmjs.com/package/haploid" rel="noreferrer">
-    <img src="https://img.shields.io/npm/v/haploid" alt="npm version" />
-  </a>
-  <a href="https://www.npmjs.com/package/haploid" rel="noreferrer">
-    <img
-      src="https://img.shields.io/npm/dm/haploid"
-      alt="npm monthly downloads"
-    />
-  </a>
-  <a href="https://github.com/HaploidJS/haploid" rel="noreferrer">
-    <img
-      src="https://img.shields.io/github/stars/HaploidJS/haploid"
-      alt="GitHub stars"
-    />
-  </a>
-  <a
-    href="https://github.com/HaploidJS/haploidjs.github.io/actions/workflows/github-pages.yml"
-    rel="noreferrer"
-  >
-    <img
-      src="https://github.com/HaploidJS/haploidjs.github.io/actions/workflows/github-pages.yml/badge.svg"
-      alt="build status"
-    />
-  </a>
+## 三步跑通
+
+<Steps>
+
+1. **安装 haploid。**
+
+   ```bash
+   npm i haploid --save
+   ```
+
+2. **创建容器。** 容器把子应用挂载到一个根元素上，所以这个元素必须先存在。
+
+   ```ts
+   const router = new RouterContainer({ name: "content", root: ".content" });
+   ```
+
+3. **注册子应用并启动路由器。**
+
+   ```ts
+   router.registerApp({
+     name: "foo",
+     activeWhen: "#/foo",
+     lifecycle: {
+       mount: async ({ domElement }) => {
+         domElement.innerHTML = "<h1>Hello from foo</h1>";
+       },
+       unmount: async ({ domElement }) => {
+         domElement.innerHTML = "";
+       },
+     },
+   });
+
+   router.run();
+   ```
+
+</Steps>
+
+用 HTTP 把这个目录伺服起来——路由器是拿 URL 做匹配的——然后打开
+`http://localhost:3000/#/foo`。容器会激活子应用并把它挂载进 `.content`。
+
+## 它能做什么
+
+Haploid 是一个面向**高并发、多实例**场景的微前端框架：同一页面可以并行运行
+多个互相嵌套的应用实例，导航可取消，失败可诊断。
+
+<div class="capabilities">
+  <section class="capability-group">
+    <h3 class="capability-group-title">调度与生命周期</h3>
+    <ul class="capability-list">
+      <Capability
+        href="/guide/principle/concurrent-scheduling"
+        icon="rocket"
+        title="指令仲裁"
+      >
+        过期请求让位给更新的请求；被否决的导航不会污染前一次。
+      </Capability>
+      <Capability href="/advanced/timeouts" icon="clock" title="确定性超时">
+        分阶段时间预算与恢复钩子，失败可见、可恢复。
+      </Capability>
+      <Capability href="/guide/keep-alive" icon="moon" title="保活与预载">
+        挂起而不是卸载，空闲时预加载。
+      </Capability>
+      <Capability
+        href="/guide/router-dead-loop-detect"
+        icon="warning"
+        title="死循环检测"
+      >
+        路由器不会永远打转：检测到死循环并上报。
+      </Capability>
+    </ul>
+  </section>
+  <section class="capability-group">
+    <h3 class="capability-group-title">实例、通信与诊断</h3>
+    <ul class="capability-list">
+      <Capability href="/advanced/nest" icon="code-branch" title="多实例嵌套">
+        多个互相嵌套的实例并行运行，各自独立路由与销毁。
+      </Capability>
+      <Capability
+        href="/advanced/resource-fetch#共享依赖"
+        icon="link"
+        title="共享依赖"
+      >
+        宿主一份声明，一份 vendor 库只加载一次。
+      </Capability>
+      <Capability
+        href="/guide/app-communication"
+        icon="comment-alt"
+        title="应用间通信"
+      >
+        同一容器里的应用通过 hub 通信，消息带发送者。
+      </Capability>
+      <Capability href="/advanced/faq" icon="question-circle" title="可诊断">
+        `container.diagnostics` 回答应用为什么没被激活。
+      </Capability>
+    </ul>
+  </section>
 </div>
 
-<CardGrid>
-  <Card title="Directive arbitration" icon="rocket">
-    Unique activation generations: stale requests yield, vetoed navigations
-    never poison their predecessor.
-  </Card>
-  <Card title="Deterministic timeouts" icon="clock">
-    Per-stage time budgets with explicit recovery hooks, so failures stay
-    visible and recoverable.
-  </Card>
-  <Card title="Keep-alive & preload" icon="refresh">
-    Suspend instead of unmount, idle-time preload, dead-loop detection.
-  </Card>
-  <Card title="Nested instances" icon="code-branch">
-    Run multiple nested instances side by side, each with its own routing and
-    teardown lifecycle.
-  </Card>
-  <Card title="App communication" icon="comment-discussion">
-    Applications of a container talk through a hub: messages say who sent them,
-    and an unloaded app stops receiving.
-  </Card>
-  <Card title="Diagnosable" icon="bug">
-    `container.diagnostics` answers "why did my app not activate": the last
-    decisions and every app's state.
-  </Card>
-  <Card title="Shared dependencies" icon="package">
-    One declaration on the host loads a vendor library once and hands it to
-    every application.
-  </Card>
-</CardGrid>
+## 下一步
 
-Haploid is a micro-frontend framework for **highly concurrent, multi-instance** scenarios: several nested app instances run in parallel on one page, with cancellable, arbitratable navigation and diagnosable, recoverable failures.
-
-The guides and advanced docs cover onboarding, principles, plugins and operations; the changelog and API reference live in the top navigation.
+<div class="next-steps">
+  <p class="next-steps-lead">指南覆盖接入与原理，进阶文档覆盖插件与运维。</p>
+  <ul class="next-steps-list">
+    <li>
+      <a href="/guide/getting-started">快速上手</a>
+      <span>安装、创建容器、跑通第一个应用。</span>
+    </li>
+    <li>
+      <a href="/guide/migration-from-single-spa">从 single-spa 迁移</a>
+      <span>哪些变了，哪些保持不变。</span>
+    </li>
+    <li>
+      <a href="/api">API 速查</a>
+      <span>全部导出，由框架源码生成。</span>
+    </li>
+    <li>
+      <a href="/changelog">更新日志</a>
+      <span>框架的每一次发布。</span>
+    </li>
+  </ul>
+  <p class="next-steps-note">
+    English readers: see the <a href="/en/">English version</a> of this page.
+  </p>
+</div>

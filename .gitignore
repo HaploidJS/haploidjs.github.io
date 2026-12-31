@@ -390,3 +390,9 @@ cypress/downloads
 ################################ Starlight ##############################
 .astro/
 .superpowers/
+
+########################## Impeccable ##############################
+# 本机级配置与钩子授权，不入库
+.claude/settings.local.json
+.impeccable/config.local.json
+.impeccable/hook.cache.json

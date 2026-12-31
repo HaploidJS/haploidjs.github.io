@@ -1,16 +1,16 @@
 ---
-title: Destroy instances
-description: When a container must go away — async destroy semantics and cleanup guarantees.
+title: 销毁实例
+description: 容器需要退场时：异步销毁语义与清理保证。
 ---
 
-Instance destruction is container destruction. It exists for the common case where the micro-frontend coexists with an existing router (vue-router/react-router): when the page hosting the micro-frontend unmounts, the instance must be cleaned up or it leaks.
+销毁实例即销毁容器，服务于微前端与既有路由（vue-router/react-router）共存的场景：承载微前端的页面卸载时，必须清理，否则会泄漏。
 
-Typical resources that need release:
+典型需要释放的资源：
 
-- event bindings exclusive to the sub-app are duplicated on re-initialisation;
-- unfinished async work keeps touching the page (global popups, timers).
+- 二次初始化时事件绑定重复；
+- 未终止的异步逻辑继续影响页面（全局弹窗、定时器等）。
 
-## Call it at the right time
+## 在正确的生命周期调用
 
 ```ts
 import { onBeforeUnmount } from "vue";
@@ -20,15 +20,15 @@ onBeforeUnmount(() => {
 });
 ```
 
-## It is asynchronous
+## 销毁是异步的
 
-`destroy()` waits for the apps to actually settle before resolving. Track it through events:
+`destroy()` 等待应用真正稳定后再 resolve，可用事件跟踪：
 
 ```ts
 container.on("destroying", () => {});
 container.on("destroyed", () => {});
 ```
 
-Why asynchronous: the sub-app's `unmount` may itself be async, and haploid must also wait for in-flight side effects. If the app is bootstrapping, its bootstrap is assumed side-effect free and does **not** need to finish; if it is mounting, haploid interrupts as early as possible and waits for the mount to settle before unmounting.
+原因：子应用的 `unmount` 本身可能是异步的，且需要等待进行中的副作用结束。若应用正在 bootstrap，由于假定其无副作用，无需等待其完成；若正在 mount，haploid 会尽早中断并等其落定后再卸载。
 
-Once destroyed, the container refuses new registrations and no longer reacts to routing.
+容器一旦销毁，将不再接受新注册，也不再响应路由。

@@ -1,49 +1,42 @@
 ---
-title: Concurrent scheduling
-description: "The directive model behind haploid's parallelism: instructions, side-effect intervals and interruptible stages."
+title: 并发调度原理
+description: haploid 并行背后的指令模型：指令、副作用区间与可中断阶段。
 ---
 
-import { Aside } from "@astrojs/starlight/components";
+haploid 从设计之初即为**并发调度**优化。控制加载与卸载的一切行为——点击链接、浏览器前进/后退——都是**指令**，且异步处理。
 
-haploid is designed from the ground up for **concurrent scheduling**. Everything that controls loading and unloading — clicking a link, a browser back/forward — is an **instruction**, and every instruction is processed asynchronously.
+## 为什么需要调度
 
-## Why scheduling exists
+子应用的加载与卸载是异步的，系统必须决定每条指令何时执行、哪些已过期、哪些可以并行。朴素规则（“等上一个应用卸载完再加载下一个”）会把一切串行化——这正是经典框架的单队列瓶颈。
 
-Sub-applications load and unload asynchronously, so the system must decide _when_ each instruction runs, _which_ are obsolete, and _when_ two instructions may run in parallel. A naive rule ("wait for the previous app to unmount before loading the next") serializes everything, which is exactly the single-queue bottleneck of classic frameworks.
+指令竞争共享资源（DOM 挂载点、地址栏、localStorage）。作用于同一资源的指令互斥。
 
-Instructions compete for shared resources (a mount point in the DOM, the address bar, localStorage). When two instructions touch the same resource they are **mutually exclusive**.
+## 可中断指令
 
-## Interruptible instructions
-
-haploid uses a **side-effect interval** model: instructions are not fully exclusive, but each has an interval during which its side effects are live. Only one instruction may be inside that interval; outside it, another instruction can start immediately.
+haploid 采用**副作用区间**模型：指令并非完全互斥，而是各自存在副作用生效的区间；区间内只允许一条指令，区间之外其他指令可以立即开始。
 
 ```
-plan A: start ──────────────────────► stop        (serial: 10.5s)
-plan B: start ──╳(interrupt) stop ─────────────►   (6.75s)
+方案 A：start ──────────────────────► stop        （串行：10.5s）
+方案 B：start ──╳(中断) stop ─────────────►          （6.75s）
 ```
 
-Concretely:
+具体体现：
 
-- one sub-app's `bootstrap` never blocks another app's lifecycle (bootstrap is assumed side-effect free);
-- consecutive `load`/`unload` on the _same_ app collapse instead of both running;
-- `load`/`update` can be interrupted mid-flight by a newer instruction (see the safe mode guide).
+- 一个子应用的 `bootstrap` 不阻塞任何其他子应用的生命周期（假定 bootstrap 无副作用）；
+- 同一应用上连续的 `load`/`unload` 指令会合并，而不是都执行；
+- `load`/`update` 执行中可被更新的指令中断（见 safe mode）。
 
-## Instructions and lifecycles
+## 指令与生命周期
 
-The sub-app lifecycles (`bootstrap`, `mount`, `unmount`, `update`) map onto four schedulable instructions:
+子应用生命周期（`bootstrap`、`mount`、`unmount`、`update`）映射为四条可调度指令：
 
 ```text
 start  => bootstrap + mount
 stop   => unmount
 update => update
-unload => unmount (and destroy)
+unload => unmount（并销毁）
 ```
 
-Because `start` no longer waits for a `stop` issued while it was bootstrapping, responses stay fast even under rapid navigation.
+由于正在 bootstrap 时收到 `stop` 不再需要等待其完成，快速连续导航下响应依然迅捷。
 
-<Aside type="note">
-  Concurrency reduces the granularity of instructions to expose more
-  parallelism. The trade-off: instructions are more coupled — adding a new
-  instruction means re-checking its relations with all existing ones (ADR-0002,
-  ADR-0003).
-</Aside>
+> 并发的本质是把指令粒度变细，以寻找更多可并行的时间窗；代价是指令之间耦合更紧密——新增指令时必须重新审视它与既有指令的关系（见 ADR-0002、ADR-0003）。

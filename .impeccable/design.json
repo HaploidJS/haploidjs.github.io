@@ -1,0 +1,471 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-30T15:40:00.000Z",
+  "title": "Design System: Haploid Docs",
+  "extensions": {
+    "colorMeta": {
+      "signal-amber": {
+        "role": "primary",
+        "displayName": "Signal Amber",
+        "canonical": "#ff8a3d",
+        "tonalRamp": [
+          "#4a1d0a",
+          "#6b2b0f",
+          "#8f3a14",
+          "#b34a1a",
+          "#d95f1f",
+          "#ff8a3d",
+          "#ffa968",
+          "#ffc79b"
+        ]
+      },
+      "signal-amber-ink": {
+        "role": "primary",
+        "displayName": "Signal Amber Ink",
+        "canonical": "#ffc08a",
+        "tonalRamp": [
+          "#6b3a17",
+          "#8f4f27",
+          "#b36438",
+          "#d1794a",
+          "#e78e5c",
+          "#ffa968",
+          "#ffc79b",
+          "#ffe3cc"
+        ]
+      },
+      "signal-amber-deep": {
+        "role": "primary",
+        "displayName": "Signal Amber Deep",
+        "canonical": "#b85200",
+        "tonalRamp": [
+          "#3a1600",
+          "#552000",
+          "#6f2b00",
+          "#8a3d00",
+          "#a54a00",
+          "#b85200",
+          "#d98130",
+          "#f0ad6e"
+        ]
+      },
+      "signal-amber-deep-ink": {
+        "role": "primary",
+        "displayName": "Signal Amber Deep Ink",
+        "canonical": "#8a3d00",
+        "tonalRamp": [
+          "#2d1100",
+          "#401900",
+          "#552000",
+          "#6f2b00",
+          "#7d3400",
+          "#8a3d00",
+          "#a85a19",
+          "#c87b3d"
+        ]
+      },
+      "signal-amber-tint": {
+        "role": "primary",
+        "displayName": "Signal Amber Tint",
+        "canonical": "#ffe7d2",
+        "tonalRamp": [
+          "#7a4a2c",
+          "#9c654a",
+          "#bf8067",
+          "#e29b84",
+          "#f6bda8",
+          "#ffd9c6",
+          "#ffe7d2",
+          "#fff4ec"
+        ]
+      },
+      "console-black": {
+        "role": "neutral",
+        "displayName": "Console Black",
+        "canonical": "#0a0c10",
+        "tonalRamp": [
+          "#050609",
+          "#0a0c10",
+          "#14181f",
+          "#1e2531",
+          "#333c4b",
+          "#5a6577",
+          "#8a93a3",
+          "#c7ccd6"
+        ]
+      },
+      "console-surface": {
+        "role": "neutral",
+        "displayName": "Console Surface",
+        "canonical": "#0d1017",
+        "tonalRamp": [
+          "#070910",
+          "#0d1017",
+          "#171b24",
+          "#212734",
+          "#2f3745",
+          "#525c6d",
+          "#828b9b",
+          "#c0c6d1"
+        ]
+      },
+      "code-surface": {
+        "role": "neutral",
+        "displayName": "Code Surface",
+        "canonical": "#161b26",
+        "tonalRamp": [
+          "#0b0e14",
+          "#161b26",
+          "#222836",
+          "#2d3546",
+          "#3d4757",
+          "#616c7d",
+          "#8f99a9",
+          "#c9cfd9"
+        ]
+      },
+      "code-block-surface": {
+        "role": "neutral",
+        "displayName": "Code Block Surface",
+        "canonical": "#23262f",
+        "tonalRamp": [
+          "#14161c",
+          "#23262f",
+          "#323643",
+          "#414755",
+          "#565d6d",
+          "#757e8f",
+          "#9aa3b3",
+          "#d2d7e0"
+        ]
+      },
+      "code-block-surface-light": {
+        "role": "neutral",
+        "displayName": "Code Block Surface (light)",
+        "canonical": "#f6f7f9",
+        "tonalRamp": [
+          "#d5d8de",
+          "#e2e5ea",
+          "#eceef2",
+          "#f2f4f7",
+          "#f6f7f9",
+          "#fafbfc",
+          "#fdfdfe",
+          "#ffffff"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#1e2531",
+        "tonalRamp": [
+          "#10141b",
+          "#1e2531",
+          "#2b3444",
+          "#3a4557",
+          "#525e72",
+          "#748093",
+          "#9ba5b6",
+          "#ccd2dd"
+        ]
+      },
+      "hairline-strong": {
+        "role": "neutral",
+        "displayName": "Hairline Strong",
+        "canonical": "#c1c3c8",
+        "tonalRamp": [
+          "#6b6e75",
+          "#8b8e95",
+          "#a4a7ae",
+          "#c1c3c8",
+          "#d3d5da",
+          "#e0e2e6",
+          "#edeef1",
+          "#f7f8fa"
+        ]
+      },
+      "text-primary": {
+        "role": "neutral",
+        "displayName": "Text Primary",
+        "canonical": "#e6e9f0",
+        "tonalRamp": [
+          "#2a2f3a",
+          "#4a5160",
+          "#6e7686",
+          "#949cab",
+          "#bcc2ce",
+          "#d5dae4",
+          "#e6e9f0",
+          "#f6f8fc"
+        ]
+      },
+      "text-primary-light": {
+        "role": "neutral",
+        "displayName": "Text Primary (light)",
+        "canonical": "#353841",
+        "tonalRamp": [
+          "#17181c",
+          "#22242b",
+          "#2b2e36",
+          "#353841",
+          "#5a5f6b",
+          "#868c99",
+          "#b3b8c3",
+          "#e2e5ea"
+        ]
+      },
+      "text-muted": {
+        "role": "neutral",
+        "displayName": "Text Muted",
+        "canonical": "#9aa4b2",
+        "tonalRamp": [
+          "#262c36",
+          "#3f4753",
+          "#5b6472",
+          "#78818f",
+          "#9aa4b2",
+          "#b6bfcb",
+          "#d0d6df",
+          "#edf0f4"
+        ]
+      },
+      "ultraviolet": {
+        "role": "tertiary",
+        "displayName": "Ultraviolet",
+        "canonical": "#6300B9",
+        "tonalRamp": [
+          "#22043a",
+          "#3a0760",
+          "#4d0a80",
+          "#6300B9",
+          "#8427cf",
+          "#9C00DE",
+          "#bd57e8",
+          "#dd9ff2"
+        ]
+      },
+      "ultraviolet-bright": {
+        "role": "tertiary",
+        "displayName": "Ultraviolet Bright",
+        "canonical": "#9C00DE",
+        "tonalRamp": [
+          "#2e0453",
+          "#450678",
+          "#6a0aa8",
+          "#9C00DE",
+          "#b528e8",
+          "#c95cef",
+          "#dd95f1",
+          "#f0c8f8"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "首屏主标题；clamp(1.8125rem, 0.25rem + 5vw, 4rem)，窄屏 29px、宽屏 64px。"
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "二级标题，页面小节的开头（29px / 1.2 / 600）。"
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "三级标题；卡片标题另用 1.25rem（600），比它小一档。"
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "正文与列表；行高 1.75，长段落不挤。卡片正文与页面正文同号同行高。"
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "徽章、侧栏元信息、页脚说明。"
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "代码块、行内代码与控制台提示符；行高 1.65，比正文略紧。"
+      }
+    },
+    "shadows": [
+      {
+        "name": "overlay-low",
+        "value": "0px 1px 1px hsla(0, 0%, 0%, 0.12), 0px 2px 1px hsla(0, 0%, 0%, 0.24)",
+        "purpose": "贴近的小浮层。"
+      },
+      {
+        "name": "overlay-menu",
+        "value": "0px 8px 4px hsla(0, 0%, 0%, 0.08), 0px 5px 2px hsla(0, 0%, 0%, 0.08), 0px 3px 2px hsla(0, 0%, 0%, 0.12), 0px 1px 1px hsla(0, 0%, 0%, 0.15)",
+        "purpose": "菜单与下拉。"
+      },
+      {
+        "name": "overlay-modal",
+        "value": "0px 25px 7px hsla(0, 0%, 0%, 0.03), 0px 16px 6px hsla(0, 0%, 0%, 0.1), 0px 9px 5px hsla(223, 13%, 10%, 0.33), 0px 4px 4px hsla(0, 0%, 0%, 0.75), 0px 4px 2px hsla(0, 0%, 0%, 0.25)",
+        "purpose": "模态与对话框。"
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-standard",
+        "value": "cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "默认缓动基准；站点内实际使用极少。"
+      },
+      {
+        "name": "transform-quick",
+        "value": "transform 0.2s ease-in-out",
+        "purpose": "唯一的常用动效：悬停位移。"
+      },
+      {
+        "name": "size-instant",
+        "value": "width 0.1s ease-out 0.1s, height 0.1s ease-in",
+        "purpose": "搜索面板展开等尺寸变化。"
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "grid-two-column",
+        "value": "50rem"
+      },
+      {
+        "name": "starlight-sidebar",
+        "value": "50em"
+      },
+      {
+        "name": "full-nav",
+        "value": "72rem"
+      },
+      {
+        "name": "hero-full-artwork",
+        "value": "100rem"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "首屏与文档内的主要行动；胶囊形，琥珀底黑字。",
+      "html": "<a class=\"ds-btn-primary\" href=\"#\">\n  <span class=\"ds-btn-label\">Get started</span>\n  <svg class=\"ds-btn-icon\" viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" aria-hidden=\"true\"><path d=\"M6 3.5 10.5 8 6 12.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>\n</a>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; gap: 0.5em; padding: 0.9375rem 1.25rem; border: 1px solid #ff8a3d; border-radius: 999rem; background: #ff8a3d; color: #0a0c10; font: 400 1rem/1.1875 \"Inter\", ui-sans-serif, system-ui, sans-serif; text-decoration: none; transition: background 0.2s ease-in-out; }\n.ds-btn-primary:hover { background: #ffc08a; border-color: #ffc08a; }\n.ds-btn-primary:focus-visible { outline: 2px solid #ff8a3d; outline-offset: 0.25rem; }\n.ds-btn-primary:active { background: #d95f1f; }\n.ds-btn-icon { flex-shrink: 0; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "次要行动；透明底、继承描边与文字色。",
+      "html": "<a class=\"ds-btn-secondary\" href=\"#\">\n  <span class=\"ds-btn-label\">Migrate from single-spa</span>\n</a>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; gap: 0.5em; padding: 0.9375rem 1.25rem; border: 1px solid currentColor; border-radius: 999rem; background: transparent; color: #e6e9f0; font: 400 1rem/1.1875 \"Inter\", ui-sans-serif, system-ui, sans-serif; text-decoration: none; transition: background 0.2s ease-in-out; }\n.ds-btn-secondary:hover { background: #161b26; }\n.ds-btn-secondary:focus-visible { outline: 2px solid #ff8a3d; outline-offset: 0.25rem; }\n.ds-btn-secondary:active { background: #0d1017; }"
+    },
+    {
+      "name": "Capability Row",
+      "kind": "custom",
+      "refersTo": "capability-row",
+      "description": "能力索引的一行：整行是链接，行间只有一道发丝线。",
+      "html": "<a class=\"ds-capability\" href=\"#\">\n  <span class=\"ds-capability-icon\" aria-hidden=\"true\">\n    <svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\"><path d=\"M8 1.5c-1.9 0-3.5 1.4-3.5 3.2 0 1.2.7 2.3 1.8 2.9v2.1l1.7-1v-1.2c1.1-.6 1.8-1.7 1.8-2.8 0-1.8-1.6-3.2-3.5-3.2z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\"/></svg>\n  </span>\n  <span class=\"ds-capability-body\">\n    <span class=\"ds-capability-title\">Directive arbitration</span>\n    <span class=\"ds-capability-desc\">Stale requests yield to newer ones; a vetoed navigation never poisons its predecessor.</span>\n  </span>\n  <span class=\"ds-capability-arrow\" aria-hidden=\"true\">\n    <svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\"><path d=\"M6 3.5 10.5 8 6 12.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>\n  </span>\n</a>",
+      "css": ".ds-capability { display: flex; align-items: flex-start; gap: 0.75rem; padding: 0.875rem 0; border-bottom: 1px solid #1e2531; color: inherit; text-decoration: none; }\n.ds-capability-icon { flex-shrink: 0; margin-top: 0.2rem; color: #9aa4b2; }\n.ds-capability-body { flex: 1; min-width: 0; }\n.ds-capability-title { display: block; font-weight: 600; color: #e6e9f0; }\n.ds-capability-desc { display: block; margin-top: 0.125rem; font: 400 0.875rem/1.6 \"Inter\", ui-sans-serif, system-ui, sans-serif; color: #9aa4b2; }\n.ds-capability-arrow { flex-shrink: 0; margin-top: 0.35rem; color: #ff8a3d; opacity: 0; transform: translateX(-0.25rem); transition: opacity 0.2s ease-out, transform 0.2s ease-out; }\n.ds-capability:hover .ds-capability-title { color: #ff8a3d; }\n.ds-capability:hover .ds-capability-arrow, .ds-capability:focus-visible .ds-capability-arrow { opacity: 1; transform: none; }\n.ds-capability:focus-visible { outline: 2px solid #ff8a3d; outline-offset: 2px; }"
+    },
+    {
+      "name": "Steps Item",
+      "kind": "custom",
+      "refersTo": "capability-row",
+      "description": "编号步骤：圆形编号 + 贯穿的引导线，序列本身是内容。",
+      "html": "<ol class=\"ds-steps\">\n  <li class=\"ds-steps-item\">\n    <span class=\"ds-steps-bullet\">1</span>\n    <div class=\"ds-steps-body\">\n      <strong>Install haploid.</strong>\n      <pre class=\"ds-steps-code\"><code>npm i haploid --save</code></pre>\n    </div>\n  </li>\n</ol>",
+      "css": ".ds-steps { list-style: none; margin: 0; padding: 0; counter-reset: ds-step; }\n.ds-steps-item { position: relative; display: flex; gap: 1rem; padding-bottom: 1.5rem; counter-increment: ds-step; }\n.ds-steps-bullet { flex-shrink: 0; width: 1.75rem; height: 1.75rem; border: 1px solid #1e2531; border-radius: 999rem; background: #0d1017; color: #e6e9f0; font: 600 0.8125rem/1.75rem system-ui, sans-serif; text-align: center; }\n.ds-steps-body { flex: 1; min-width: 0; color: #e6e9f0; font: 400 1rem/1.75 \"Inter\", ui-sans-serif, system-ui, sans-serif; }\n.ds-steps-code { margin: 0.5rem 0 0; padding: 0.75rem 1rem; border: 1px solid #1e2531; border-radius: 0; background: #23262f; color: #d6deeb; font: 400 0.875rem/1.65 \"JetBrains Mono\", ui-monospace, monospace; }"
+    },
+    {
+      "name": "Badge",
+      "kind": "chip",
+      "refersTo": "badge",
+      "description": "构建期生成的本地 SVG 芯片；只有状态词用琥珀。",
+      "html": "<a class=\"ds-badge\" href=\"#\">\n  <span class=\"ds-badge-label\">CI</span>\n  <span class=\"ds-badge-value\">passing</span>\n</a>",
+      "css": ".ds-badge { display: inline-flex; align-items: center; min-height: 24px; border: 1px solid #1e2531; border-radius: 0.25rem; background: #0d1017; font: 400 0.8125rem/1 system-ui, -apple-system, \"Segoe UI\", sans-serif; text-decoration: none; overflow: hidden; }\n.ds-badge-label { padding: 0 0.5rem; color: #9aa4b2; }\n.ds-badge-value { padding: 0 0.5rem; border-left: 1px solid #1e2531; color: #ff8a3d; font-weight: 600; }\n.ds-badge:hover { border-color: #2b3444; }\n.ds-badge:focus-visible { outline: 2px solid #ff8a3d; outline-offset: 0.25rem; }"
+    },
+    {
+      "name": "Code Block",
+      "kind": "custom",
+      "refersTo": "code-block",
+      "description": "代码块；零圆角、1px 描边、等宽字体。",
+      "html": "<pre class=\"ds-code\"><code><span class=\"ds-code-prompt\">❯ </span>npm i haploid --save</code></pre>",
+      "css": ".ds-code { margin: 0; padding: 0.75rem 1rem; border: 1px solid #1e2531; border-radius: 0; background: #23262f; color: #d6deeb; font: 400 0.875rem/1.65 \"JetBrains Mono\", ui-monospace, \"SFMono-Regular\", Menlo, monospace; tab-size: 2; overflow-x: auto; }\n.ds-code-prompt { color: #ff8a3d; }\n.ds-code:hover { border-color: #2b3444; }"
+    },
+    {
+      "name": "Inline Code",
+      "kind": "custom",
+      "refersTo": "inline-code",
+      "description": "正文里的行内代码；比代码块更轻，带小圆角。",
+      "html": "<p class=\"ds-paragraph\">Call <code class=\"ds-code-inline\">container.diagnostics</code> to see why an app did not activate.</p>",
+      "css": ".ds-paragraph { margin: 0; color: #e6e9f0; font: 400 1rem/1.75 \"Inter\", ui-sans-serif, system-ui, sans-serif; }\n.ds-code-inline { padding: 0.125rem 0.25rem; border-radius: 0.25rem; background: #161b26; color: #e6e9f0; font: 400 0.875rem/1.65 \"JetBrains Mono\", ui-monospace, \"SFMono-Regular\", Menlo, monospace; }"
+    },
+    {
+      "name": "Pager Card",
+      "kind": "card",
+      "refersTo": "pager-card",
+      "description": "页尾的上一页/下一页导航卡；扁平，零圆角，无投影。",
+      "html": "<a class=\"ds-pager-card\" href=\"#\">\n  <span class=\"ds-pager-dir\">Next</span>\n  <span class=\"ds-pager-title\">Keep-alive</span>\n</a>",
+      "css": ".ds-pager-card { display: block; padding: 1rem; border: 1px solid #1e2531; border-radius: 0; background: transparent; color: #e6e9f0; text-decoration: none; }\n.ds-pager-dir { display: block; font-size: 0.8125rem; color: #9aa4b2; }\n.ds-pager-title { display: block; font-weight: 600; }\n.ds-pager-card:hover { border-color: #ff8a3d; }\n.ds-pager-card:focus-visible { outline: 2px solid #ff8a3d; outline-offset: 2px; }"
+    },
+    {
+      "name": "Aside Note",
+      "kind": "custom",
+      "refersTo": "aside-note",
+      "description": "说明提示框：用信号色，不引入第二个语义色。",
+      "html": "<aside class=\"ds-aside\">\n  <p class=\"ds-aside-title\">Note</p>\n  <p class=\"ds-aside-body\">Requires Node ≥ 22, and basic knowledge of git, npm and browser APIs.</p>\n</aside>",
+      "css": ".ds-aside { border-inline-start: 0.25rem solid #ff8a3d; border-radius: 0; padding: 1rem; background: #3a1e05; color: #e6e9f0; }\n.ds-aside-title { margin: 0 0 0.5rem; font-weight: 600; color: #ffc08a; }\n.ds-aside-body { margin: 0; font: 400 1rem/1.75 \"Inter\", ui-sans-serif, system-ui, sans-serif; }\n.ds-aside:hover { border-inline-start-color: #ffc08a; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Engineer's Bench",
+    "overview": "这套视觉是一张工作台：工具、量具、说明，都摆在那里，等着手去用。它不讨好读者，也不推销框架；它把 haploid 的技术事实摆在深色台面上，让读者能翻、能查、能对照着写代码。暗色是常态而非气氛——文档站的读者多半在编辑器旁边读文档，明亮台面反而让长文刺眼，所以深色承担了「长时间阅读的舒适」这一层。\n\n克制的另一半是精度。琥珀色只在真正需要指出的地方出现：链接、当前页、提示框。层次靠 1px 的发丝线（hairline）和色调的深浅区分，不靠投影、不靠色块。紫色只出现在标志里。页面结构是手册式的：编号的操作步骤、按含义分组的能力索引、页尾的「下一步」索引——不是一堆等大的卡片。",
+    "keyCharacteristics": [
+      "深色为主、亮色为辅；亮色模式被刻意压低存在感，让深色成为主调。",
+      "琥珀是唯一信号色；正文强调与链接一律用它，紫色永不用于正文强调。",
+      "扁平分层：全站没有带投影的组件，投影只留给真正浮起的层（菜单、弹出）。",
+      "形状克制：代码块、索引行、分页卡片零圆角，控件多为小圆角或胶囊。",
+      "排版服务扫读：正文 1.75 行高、标题紧行高，代码用等宽字体且行高略紧于正文。"
+    ],
+    "rules": [
+      {
+        "name": "The Single Signal Rule",
+        "body": "琥珀是唯一的信号色。需要指出的东西只有一种颜色；一旦出现第二个语义色，读者就分不清哪个是提示、哪个是装饰。",
+        "section": "colors"
+      },
+      {
+        "name": "The Decorative Violet Rule",
+        "body": "紫色只画图形。文字里的强调一律用琥珀——这套分工是站里写定的：紫色取自 haploid 标志，仅作装饰，正文强调永远走琥珀。",
+        "section": "colors"
+      },
+      {
+        "name": "The Severity Exception",
+        "body": "提示框按严重程度分级：说明（note）用琥珀，与信号色一致；当心（caution）用橙；危险（danger）用红。它们是状态色，不是装饰色，所以是这条规则唯一的例外。tip 目前全站未使用。",
+        "section": "colors"
+      },
+      {
+        "name": "The Flat Layer Rule",
+        "body": "需要区分层次时，先想发丝线和色调，别先想阴影。台面上加投影等于把工具书的平整纸页变成悬浮卡片。这条规则目前没有例外。",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do 用 Signal Amber 作为唯一的强调色——链接、当前页、说明提示框、主按钮底色都归它。",
+      "Do 用 1px 发丝线与色调深浅来区分层次，而不是投影；投影只属于真正浮起的层。",
+      "Do 保持代码块、索引行与分页卡片零圆角、1px 描边。",
+      "Do 让亮色模式的每个文字 token 对白底满足 WCAG AA（≥4.5:1），并保持亮色模式整体比暗色安静。",
+      "Do 让首屏通栏铺开、而首屏里的文字与按钮仍收在 45rem 内容列内。",
+      "Do 让徽章行留在首屏 hero 内，高度不低于 24px。",
+      "Do 用列表、编号步骤与索引行组织内容，让每一行都能被单独指认。"
+    ],
+    "donts": [
+      "Don't 使用大圆角卡片、鹅卵石形状或任何圆润可爱风。",
+      "Don't 用同尺寸的图标+标题+文字卡片网格充当页面结构——内容按含义分组，用发丝线而不是盒子。",
+      "Don't 用紫色或装饰性彩色承担正文强调——正文强调、链接、当前页一律用 Signal Amber。",
+      "Don't 堆营销式渐变背景、巨大首屏图像或发光标题——首屏靠内容，不靠视觉冲力。",
+      "Don't 给普通组件加投影；投影只属于真正浮起的层。",
+      "Don't 把正文行高压到 1.5 以下，或让代码块的行高偏离正文的 1.75。"
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "595439b2da868a313b96da74d0e15ad7697ced5e72932ce653a15af6fe672b23"
+  }
+}

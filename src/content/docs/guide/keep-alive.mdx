@@ -1,11 +1,11 @@
 ---
-title: Keep-alive
-description: "Hide instead of unmount: suspend/resume semantics and DOM retention options."
+title: 保活
+description: 隐藏而非销毁：suspend/resume 语义与 DOM 保留选项。
 ---
 
 import { Aside } from "@astrojs/starlight/components";
 
-Like Vue's `<KeepAlive>`, haploid can cut between routes without destroying the sub-application DOM. Opt in with `keepAlive`:
+类似 Vue 的 `<KeepAlive>`，haploid 可以在路由切换时保留子应用 DOM 而不销毁实例。通过 `keepAlive` 开启：
 
 ```ts
 type KeepAlive =
@@ -24,38 +24,33 @@ container.registerApp({
 });
 ```
 
-| Configuration              | Effect while hidden                             |
-| -------------------------- | ----------------------------------------------- |
-| `useHiddenAttribute: true` | Adds the `hidden` attribute to the root element |
-| `useHiddenClass: 'name'`   | Adds the CSS class to the root element          |
-| `detachDOM: true`          | Removes the root element from its parent        |
-| `true` (i.e. `{}`)         | Falls back to the default                       |
-| default                    | Hides via `style.display = 'none'`              |
+| 配置                       | 隐藏时的效果                  |
+| -------------------------- | ----------------------------- |
+| `useHiddenAttribute: true` | 根元素加 `hidden` 属性        |
+| `useHiddenClass: 'name'`   | 根元素加指定 CSS 类           |
+| `detachDOM: true`          | 根元素从父节点移除            |
+| `true`（即 `{}`）          | 使用默认行为                  |
+| 默认                       | `style.display = 'none'` 隐藏 |
 
 ## suspend / resume
 
-Kept-alive apps can declare two extra lifecycle functions:
+被保活的应用可声明两个额外生命周期函数：
 
 ```ts
 lifecycle: {
     async suspend() {
-        /* stop timers, release expensive resources */
+        /* 停止定时器、释放昂贵资源 */
     },
     async resume() {
-        /* re-bind what suspend released */
+        /* 恢复 suspend 中释放的内容 */
     },
     async mount({ domElement }) { /* ... */ },
-    async unmount() { /* full teardown, only on destroy */ },
+    async unmount() { /* 彻底销毁时才会执行 */ },
 }
 ```
 
-`suspend`/`resume` run on every hide/show cycle; `unmount` still means “this instance is going away”.
+`suspend`/`resume` 在每次隐藏/显示时执行；`unmount` 仍然表示“实例即将销毁”。
 
-<Aside type="caution">
-  A hidden app is still alive: it keeps reacting to global events such as
-  `popstate`. Unsubscribe from global listeners in `suspend` when necessary —
-  this is easy to overlook and can make kept-alive apps interfere with each
-  other.
-</Aside>
+> **注意**：被隐藏的应用依然存活，仍会响应 `popstate` 等全局事件。必要时在 `suspend` 中取消全局监听——这很容易被忽略，且可能让多个保活应用互相干扰。
 
-Keep-alive interacts with [preloading](/guide/preload): resuming a kept-alive app is cheaper than remounting, and preloading can warm an app before its first mount.
+保活与[预加载](/guide/preload)互补：恢复保活应用比重新挂载更廉价，而预加载可以为首次挂载提前热身。

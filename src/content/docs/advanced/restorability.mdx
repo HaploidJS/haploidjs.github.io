@@ -1,15 +1,15 @@
 ---
-title: Restorability
-description: Bounding concurrency and retrying failures so users rarely need to refresh.
+title: 可恢复性
+description: 限制并发、重试失败，尽量减少用户刷新页面的需要。
 ---
 
-haploid works to keep the page stable: limit how many apps load at once, and retry failed loads where it is safe.
+haploid 致力于保持页面稳定：限制同时加载的应用数量，并在安全处重试失败。
 
-## Bound concurrent loads
+## 限制并发加载
 
-Two things trigger a load: user navigation, and [preloading](/guide/preload). With ESM, sub-apps ship finer-grained CSS/JS chunks, so a single `load` can produce a burst of requests. Too much concurrency hurts performance and raises error rates.
+触发加载的因素有二：用户导航，以及[预加载](/guide/preload)。ESM 让子应用的 CSS/JS 分块更细，单次 `load` 可能产生大量并发请求；并发过高会拖累性能并提高出错概率。
 
-Use the container option `maxLoadConcurrency` (default **4**) — it applies page-wide, not per container:
+用容器参数 `maxLoadConcurrency`（默认 **4**）控制——它作用于**整个页面**而非单个容器：
 
 ```html
 <head>
@@ -19,11 +19,11 @@ Use the container option `maxLoadConcurrency` (default **4**) — it applies pag
 </head>
 ```
 
-The first container's value wins; share the same budget across instances on a page.
+以第一个容器的取值为准；同页多个实例应共享同一预算。
 
-## Retry the entry request
+## 重试入口请求
 
-Give `entry` an object form with `retries`:
+`entry` 使用对象形式并指定 `retries`：
 
 ```ts
 container.registerApp({
@@ -34,10 +34,10 @@ container.registerApp({
 });
 ```
 
-## Retry resource requests
+## 重试资源请求
 
-For CSS/JS resources, tune `maxLoadRetryTimes` (default 2) and `loadRetryTimeout` (default 6000 ms).
+对 CSS/JS 资源，可调 `maxLoadRetryTimes`（默认 2）与 `loadRetryTimeout`（默认 6000）。
 
-## Failure state
+## 失败态
 
-If a stage keeps failing, the app enters `SKIP_BECAUSE_BROKEN`, which refuses to restart (see [Timeouts](/advanced/timeouts) and ADR-0010). Recover by destroying and re-registering, or rebuilding the container — errors stay visible on `loaderror` / `starterror`.
+阶段持续失败会让应用进入 `SKIP_BECAUSE_BROKEN`，拒绝再次启动（见[超时与恢复](/advanced/timeouts)与 ADR-0010）。恢复方式是销毁后重新注册或重建容器；错误通过 `loaderror` / `starterror` 事件暴露。

@@ -1,19 +1,13 @@
 ---
-title: Async navigation cancelation
-description: How haploid cancels an in-flight navigation so the newest user action wins.
+title: 异步导航取消
+description: haploid 如何取消进行中的导航，让最新的用户操作胜出。
 ---
 
-import { Aside } from "@astrojs/starlight/components";
+该特性受 single-spa 异步导航取消启发，但实现方式不同，规避了“回滚恢复旧视图”的失效模式（single-spa#953）。
 
-<Aside type="note">
-  The feature is inspired by single-spa's async navigation cancellation, but
-  implemented differently to avoid the failure mode where a rollback restores a
-  stale view (single-spa#953).
-</Aside>
+导航是异步的：当用户在导航尚未完成时点击返回，haploid 不会盲目回弹，而是用**确认/取消队列**裁定哪次导航具有权威性。
 
-Navigations are asynchronous. When the user goes back while a navigation is still resolving, haploid must decide _which_ navigation is authoritative — instead of blindly bouncing back, it uses a **confirm/cancel queue**.
-
-## Declaring a cancel check
+## 声明取消检查
 
 ```ts
 import { RouterContainer } from "haploid";
@@ -22,25 +16,24 @@ const container = new RouterContainer({
   name: "root",
   root: "#app",
   cancelActivateApp: (app, evt) => {
-    // Cancel when the permission check fails; reject() counts as "do not cancel".
+    // 返回 true 表示取消本次导航；抛错视为“不取消”
     return checkPermission(app, evt.oldUrl).then((pass) => !pass);
   },
 });
 ```
 
-`cancelActivateApp` runs before the navigation events of that navigation are dispatched. Returning `true` cancels it.
+`cancelActivateApp` 在该导航的路由事件派发前执行；任何消费者否决即整单取消。
 
-## Queue rules
+## 队列规则
 
-Each navigation is stored with one of three states: `confirmed`, `confirming`, `canceled`, and pushed into a priority queue:
+每次导航以 `confirmed` / `confirming` / `canceled` 三种状态入队：
 
-1. Everything to the left of the right-most `confirmed` entry is removed.
-2. Trailing consecutive `canceled` entries are removed.
+1. 最右侧 `confirmed` 单元左侧的所有单元出队；
+2. 队尾连续的 `canceled` 单元出队。
 
-Entries outside the queue no longer influence page navigation. A canceled navigation never poisons its predecessor — this is what fixes the stale-rollback bug of naive implementations.
+不在队列中的页面不再影响导航；被否决的导航不会使前一个已批准的导航失效——这正是对朴素回滚实现的修复。
 
-## Practical notes
+## 相关
 
-- Vetoing is per consumer: a navigation survives only if no consumer vetoes it.
-- The event payload (`CancelationRouterNavigation`) contains `newUrl`/`oldUrl`/`newState`/`oldState`.
-- See also [router dead-loop detection](/guide/router-dead-loop-detect).
+- [路由死循环检测](/guide/router-dead-loop-detect)
+- [并发调度原理](/guide/principle/concurrent-scheduling)

@@ -1,13 +1,11 @@
 ---
-title: Preload
-description: Idle-time preloading of sub-application resources, at app or container level.
+title: 预加载
+description: 在空闲时间提前加载子应用资源，分应用级与容器级两种策略。
 ---
 
-import { Aside } from "@astrojs/starlight/components";
+部分应用被使用的概率明显更高。预加载会在导航发生前提前拉取其 JS/CSS 与生命周期函数，让激活“秒开”。
 
-Some applications are much more likely to be used next. Preloading fetches their JS/CSS and lifecycle functions ahead of the navigation so the activation feels instant.
-
-## Per-application preload
+## 应用级预加载
 
 ```ts
 container.registerApp({
@@ -15,21 +13,21 @@ container.registerApp({
   entry: "https://foo.com/entry",
   activeWhen: "/foo",
   preload: true,
-  preloadDelay: 1000, // delay in ms before starting; default 0
+  preloadDelay: 1000, // 延迟毫秒数，默认 0
 });
 ```
 
-Preload runs inside `requestIdleCallback` (with a timeout fallback), so it does not compete with foreground work. If the user activates the app while a preload is running, the same loading process is reused. A failed preload never blocks a later real activation.
+预加载在 `requestIdleCallback` 中执行（带超时回退），不与前台任务争抢。若用户在预加载进行中即触发激活，则复用正在进行的加载过程；预加载失败不会影响后续真实激活。
 
-## Container-level strategy
+## 容器级策略
 
-The container `preload` option only applies to apps that did not set their own:
+容器的 `preload` 参数只对**未自行设置** `preload` 的应用生效：
 
-| Value                                    | Behaviour                                     |
-| ---------------------------------------- | --------------------------------------------- |
-| `true` / `false`                         | Force every eligible app to (not) preload     |
-| `'auto'`                                 | Preload based on visit popularity (see below) |
-| `{ max, expire, factor, top, onExceed }` | Tune the popularity cache                     |
+| 取值                                     | 行为                           |
+| ---------------------------------------- | ------------------------------ |
+| `true` / `false`                         | 强制所有适用应用（不）预加载   |
+| `'auto'`                                 | 依据访问热度智能预加载（见下） |
+| `{ max, expire, factor, top, onExceed }` | 调优热度缓存                   |
 
 ```ts
 new ManualContainer({
@@ -39,14 +37,14 @@ new ManualContainer({
 });
 ```
 
-With `'auto'`, haploid keeps an LRU-like record in **localStorage**, scores each app by how recently it was started, and preloads the most promising ones the next time they are registered.
+`'auto'` 会以 **localStorage** 维护一个类 LRU 记录，根据应用最近一次启动时间计算热度，并在其下次注册时预加载最值得的应用：
 
-- `max` — max recorded entries (default 30)
-- `expire` — record lifetime (default 7 days)
-- `factor` — weight-convergence coefficient (default 0.1); smaller converges faster
-- `top` — how many apps may be preloaded per pass (default 5)
-- `onExceed(key)` — called when an entry overflows the cache
+- `max`：最大记录条数（默认 30）
+- `expire`：记录有效期（默认 7 天）
+- `factor`：权重收敛系数（默认 0.1），越小收敛越快
+- `top`：每轮允许预加载的应用数（默认 5）
+- `onExceed(key)`：记录溢出时回调
 
-Popularity is computed as `f(x) = expire / (x + expire * factor)` where `x` is the time since the app's last `afterstart`.
+热度按 `f(x) = expire / (x + expire * factor)` 计算，`x` 为应用最近一次 `afterstart` 距现在的时间差。
 
-<Aside type="note">Custom convergence functions are not supported yet.</Aside>
+> 暂不支持自定义收敛函数。

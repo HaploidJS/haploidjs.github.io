@@ -1,54 +1,48 @@
 ---
-title: App communication
-description: How the applications of one host talk to each other.
+title: 应用之间的通信
+description: 同一个宿主里的应用如何互相说话。
 ---
 
 import { Aside } from "@astrojs/starlight/components";
 
-Applications of the same host sometimes need to talk: one asks another to refresh, two of them
-share a cart, one needs a capability the other provides.
+同一个宿主里的应用有时需要互相说话：一个让另一个刷新、两个共享一个购物车、一个需要另一个提供的能力。
 
-## The hub
+## 信道（hub）
 
-Every container has a hub: the one place its applications meet. Each application gets its own
-view of it, injected into the application's environment, so it works for every kind of entry
-(UMD, global and ESM):
+每个容器都有一个 hub：它的应用相遇的唯一地方。每个应用拿到的是自己那份视图，会被注入
+应用的环境里——因此三种入口类型（UMD / global / ESM）都能用：
 
 ```ts
-// Inside an application. `hub` is a free variable in the application's code.
+// 应用内部。`hub` 是应用代码里的一个自由变量。
 hub.on("cart:changed", ({ from, payload }) => {
-  console.log(`${from} changed the cart`, payload);
+  console.log(`${from} 改了购物车`, payload);
 });
 
 hub.send("cart:changed", { id: 1 });
 ```
 
-- `hub.send(channel, payload)` sends to the **other** applications of the container.
-- `hub.on(channel, listener)` receives; the message says **who sent it** (`from`).
-- `hub.on` returns a function that stops listening; `hub.off(channel, listener)` does the same.
-- An application that is unloaded stops sending and receiving.
+- `hub.send(channel, payload)` 发给容器里的**其他**应用。
+- `hub.on(channel, listener)` 收消息，消息带**发送者**（`from`）。
+- `hub.on` 返回一个退订函数；`hub.off(channel, listener)` 同理。
+- 应用被卸载后就不发不收了。
 
-## Two things the hub takes care of
+## hub 替你管的两件事
 
-**Who sent it.** A message carries the name of the application that sent it, so a listener can
-tell the applications apart.
+**谁发的**。消息带发送方的应用名，监听方能分清是谁。
 
-**Who is still there.** When an application is unloaded, the container releases its view of the
-hub: it stops receiving, and its listeners are gone. Nothing has to be cleaned up by hand.
+**谁还在**。应用卸载时容器会释放它的那份视图：它不再接收，它的监听器也没了——不需要手工清理。
 
 <Aside type="caution">
-  Send plain data. All applications share one JavaScript realm, so a message can
-  carry objects - but each application has its own `window` and `document` (the
-  shadow), so a DOM node from one application means nothing in another.
+  传纯数据。所有应用共用一个 JS realm，所以消息可以带对象；但每个应用有各自的
+  `window` 与 `document`（影子层），所以一个应用的 DOM
+  节点在另一个应用里没有意义。
 </Aside>
 
-## What it does not do
+## 它不做的事
 
-- **Calling into another application.** An application cannot call a method of another one; the
-  hub broadcasts messages, it does not hand out capabilities. A capability registry can be built
-  on top of a channel later.
-- **Across containers.** A hub belongs to one container. To talk across containers, create a hub
-  of your own and hand it to the applications of both.
+- **调用另一个应用的方法**。应用不能直接调另一个应用的方法；hub 广播消息，不发放能力。
+  能力注册表以后可以建在信道之上。
+- **跨容器**。一个 hub 属于一个容器。要跨容器通信，自己建一个 hub 注入两边即可。
 
 ```ts
 import { createHub } from "haploid";

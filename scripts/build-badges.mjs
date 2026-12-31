@@ -1,0 +1,216 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+/**
+ * Build the landing-page badges as local, theme-aware SVGs.
+ *
+ * The badges used to be img.shields.io images: on slow or filtered networks
+ * they fail to load and leave broken frames right under the hero. This script
+ * reads the same facts from the npm registry and the GitHub API at build time
+ * and writes static SVGs into `public/badges/`.
+ *
+ * When a source cannot be reached (offline build, rate limit) the previously
+ * written SVG is kept, so the page shows a real last-known value instead of a
+ * broken image. If nothing was ever written, the badge shows "—".
+ *
+ * The generated files are committed so `astro build` works without network
+ * access; run this script (or `npm run build`, which runs it as `prebuild`) to
+ * refresh them.
+ */
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const REPO_ROOT = path.resolve(__dirname, "..");
+const OUT_DIR = path.join(REPO_ROOT, "public/badges");
+const TIMEOUT_MS = 8000;
+
+/** Console palette, one entry per Starlight theme. */
+export const THEMES = {
+  dark: {
+    bg: "#0d1017",
+    border: "#1e2531",
+    label: "#9aa4b2",
+    value: "#e6e9f0",
+    accent: "#ff8a3d",
+  },
+  light: {
+    bg: "#ffffff",
+    border: "#c1c4cc",
+    label: "#555a66",
+    value: "#353841",
+    accent: "#8a3d00",
+  },
+};
+
+/** Facts the page shows, in the order of the badge row. */
+export const SOURCES = [
+  {
+    name: "version",
+    label: "npm",
+    url: "https://registry.npmjs.org/haploid/latest",
+    pick: (data) =>
+      typeof data.version === "string" ? `v${data.version}` : null,
+  },
+  {
+    name: "downloads",
+    label: "npm / month",
+    url: "https://api.npmjs.org/downloads/point/last-month/haploid",
+    pick: (data) =>
+      Number.isFinite(data.downloads) ? formatCount(data.downloads) : null,
+  },
+  {
+    name: "stars",
+    label: "GitHub stars",
+    url: "https://api.github.com/repos/HaploidJS/haploid",
+    pick: (data) =>
+      Number.isFinite(data.stargazers_count)
+        ? formatCount(data.stargazers_count)
+        : null,
+  },
+  {
+    name: "ci",
+    label: "CI",
+    url: "https://api.github.com/repos/HaploidJS/haploidjs.github.io/actions/workflows/github-pages.yml/runs?per_page=1",
+    pick: (data) => ciStatus(data.workflow_runs),
+    accent: true,
+  },
+];
+
+const CI_CONCLUSIONS = {
+  success: "passing",
+  failure: "failing",
+  timed_out: "failing",
+  startup_failure: "failing",
+  cancelled: "cancelled",
+  skipped: "skipped",
+  neutral: "skipped",
+};
+
+/** Map a workflow-runs response onto the one word shown on the CI badge. */
+export function ciStatus(runs) {
+  const run = Array.isArray(runs) ? runs[0] : undefined;
+  if (!run) return null;
+  if (run.status && run.status !== "completed") return "running";
+  return CI_CONCLUSIONS[run.conclusion] ?? null;
+}
+
+/** 1234 -> "1.2k", 305 -> "305". */
+export function formatCount(value) {
+  if (!Number.isFinite(value)) return null;
+  const trim = (number) => String(Math.round(number * 10) / 10);
+  if (value < 1000) return String(Math.round(value));
+  if (value < 1_000_000) return `${trim(value / 1000)}k`;
+  return `${trim(value / 1_000_000)}m`;
+}
+
+const NARROW = new Set([..."iljI.,:;|!()[]'"]);
+const WIDE = new Set([..."mwMW—·"]);
+
+/** Rough advance width for 11px UI text, enough to size a flat badge. */
+export function textWidth(text, fontSize = 11) {
+  let units = 0;
+  for (const char of text) {
+    if (NARROW.has(char)) units += 0.28;
+    else if (WIDE.has(char)) units += 0.92;
+    else if (char === " ") units += 0.3;
+    else if (/[0-9]/.test(char)) units += 0.62;
+    else if (/[A-Z]/.test(char)) units += 0.72;
+    else units += 0.58;
+  }
+  return Math.ceil(units * fontSize);
+}
+
+function escapeXml(text) {
+  return String(text)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+/**
+ * Render one badge: a flat 24px chip with a hairline border, a muted label and
+ * the value; the value takes the accent colour when `accent` is set.
+ */
+export function renderBadge({ label, value, theme = "dark", accent = false }) {
+  const palette = THEMES[theme] ?? THEMES.dark;
+  const fontSize = 11;
+  const height = 24;
+  const padX = 9;
+  const gap = 6;
+  const labelWidth = textWidth(label, fontSize);
+  const valueWidth = textWidth(value, fontSize);
+  const dividerX = padX + labelWidth + gap;
+  const width = dividerX + 1 + gap + valueWidth + padX + 1;
+
+  const font = "system-ui, -apple-system, 'Segoe UI', sans-serif";
+  const labelText = escapeXml(label);
+  const valueText = escapeXml(value);
+  const title = escapeXml(`${label}: ${value}`);
+
+  return [
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${title}">`,
+    `  <!-- Generated by scripts/build-badges.mjs; do not edit by hand. -->`,
+    `  <rect x="0.5" y="0.5" width="${width - 1}" height="${height - 1}" rx="4" fill="${palette.bg}" stroke="${palette.border}"/>`,
+    `  <line x1="${dividerX + 0.5}" y1="5" x2="${dividerX + 0.5}" y2="${height - 5}" stroke="${palette.border}"/>`,
+    `  <text x="${padX}" y="16" fill="${palette.label}" font-family="${font}" font-size="${fontSize}">${labelText}</text>`,
+    `  <text x="${dividerX + 1 + gap}" y="16" fill="${accent ? palette.accent : palette.value}" font-family="${font}" font-size="${fontSize}" font-weight="600">${valueText}</text>`,
+    `</svg>`,
+    "",
+  ].join("\n");
+}
+
+function badgePath(name, theme) {
+  return path.join(OUT_DIR, `${name}-${theme}.svg`);
+}
+
+async function fetchJson(url) {
+  const response = await fetch(url, {
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+    headers: {
+      accept: "application/json",
+      "user-agent": "haploidjs.github.io-badge-builder",
+    },
+  });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response.json();
+}
+
+async function update(source) {
+  let value = null;
+  try {
+    value = source.pick(await fetchJson(source.url));
+  } catch (error) {
+    console.warn(`[badges] ${source.name}: ${error.message}`);
+  }
+
+  if (!value) {
+    const hasPrevious = Object.keys(THEMES).every((theme) =>
+      fs.existsSync(badgePath(source.name, theme)),
+    );
+    if (hasPrevious) {
+      console.warn(`[badges] ${source.name}: keeping last known value`);
+      return;
+    }
+    value = "—";
+  }
+
+  for (const theme of Object.keys(THEMES)) {
+    fs.writeFileSync(
+      badgePath(source.name, theme),
+      renderBadge({ label: source.label, value, theme, accent: source.accent }),
+    );
+  }
+  console.log(`[badges] ${source.name}: ${value}`);
+}
+
+const isMain =
+  process.argv[1] &&
+  path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+
+if (isMain) {
+  fs.mkdirSync(OUT_DIR, { recursive: true });
+  for (const source of SOURCES) {
+    await update(source);
+  }
+}

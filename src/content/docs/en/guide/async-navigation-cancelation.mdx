@@ -1,0 +1,46 @@
+---
+title: Async navigation cancelation
+description: How haploid cancels an in-flight navigation so the newest user action wins.
+---
+
+import { Aside } from "@astrojs/starlight/components";
+
+<Aside type="note">
+  The feature is inspired by single-spa's async navigation cancellation, but
+  implemented differently to avoid the failure mode where a rollback restores a
+  stale view (single-spa#953).
+</Aside>
+
+Navigations are asynchronous. When the user goes back while a navigation is still resolving, haploid must decide _which_ navigation is authoritative — instead of blindly bouncing back, it uses a **confirm/cancel queue**.
+
+## Declaring a cancel check
+
+```ts
+import { RouterContainer } from "haploid";
+
+const container = new RouterContainer({
+  name: "root",
+  root: "#app",
+  cancelActivateApp: (app, evt) => {
+    // Cancel when the permission check fails; reject() counts as "do not cancel".
+    return checkPermission(app, evt.oldUrl).then((pass) => !pass);
+  },
+});
+```
+
+`cancelActivateApp` runs before the navigation events of that navigation are dispatched. Returning `true` cancels it.
+
+## Queue rules
+
+Each navigation is stored with one of three states: `confirmed`, `confirming`, `canceled`, and pushed into a priority queue:
+
+1. Everything to the left of the right-most `confirmed` entry is removed.
+2. Trailing consecutive `canceled` entries are removed.
+
+Entries outside the queue no longer influence page navigation. A canceled navigation never poisons its predecessor — this is what fixes the stale-rollback bug of naive implementations.
+
+## Practical notes
+
+- Vetoing is per consumer: a navigation survives only if no consumer vetoes it.
+- The event payload (`CancelationRouterNavigation`) contains `newUrl`/`oldUrl`/`newState`/`oldState`.
+- See also [router dead-loop detection](/en/guide/router-dead-loop-detect).

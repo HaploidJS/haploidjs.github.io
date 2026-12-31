@@ -18,8 +18,9 @@ node scripts/check-docs.mjs   # 构建后的验收检查（重定向、双语对
 
 ## 目录
 
-- `src/content/docs/` —— 内容源：英文在根，中文在 `zh/`；语言无关页（`/changelog`、`/api`）仅英文。
-- `src/content/docs/index.mdx` —— 英文落地页；`src/content/docs/zh/index.mdx` 为中文落地页（均为 Starlight splash）。
+- `src/content/docs/` —— 内容源：中文在根，英文在 `en/`；语言无关页（`/changelog`、`/api`）两个语言各一份，正文仅英文。
+- `src/content/docs/index.mdx` —— 中文落地页；`src/content/docs/en/index.mdx` 为英文落地页（均为 Starlight splash）。
+- `astro.config.mjs` —— 侧边栏是显式的 slug 列表（阅读顺序是产品决策），新增页面需在这里登记。
 - `src/custom.css` —— 深色“控制台”视觉 token。
 - `scripts/` —— 构建脚本与验收脚本。
 - `docs/` —— 旧 VuePress 内容副本，仅作迁移参考，不参与构建。

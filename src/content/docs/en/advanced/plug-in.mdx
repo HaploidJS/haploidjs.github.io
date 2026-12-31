@@ -1,0 +1,138 @@
+---
+title: Plugins
+description: "tapable-based extension points: container events, lifecycle and app hooks, and custom plugins."
+---
+
+haploid reuses webpack's [tapable](https://github.com/webpack/tapable) model for extensibility. Internals such as entry loading, preload and keep-alive are themselves implemented as plugins.
+
+## Container
+
+Registrable events:
+
+```ts
+interface ContainerEvent {
+  destroying: void;
+  destroyed: void;
+  appactivating: { appname: string | null };
+  appactivated: { appname: string };
+  appactivateerror: { appname: string; error: Error };
+  noappactivated: { error: Error };
+  appregisteredchange: void;
+  appregistererror: { error: Error };
+}
+```
+
+```ts
+container.on("appactivating", ({ appname }) => {});
+container.once("destroying", () => {});
+container.off("appactivating", handler);
+```
+
+Container hook:
+
+```ts
+type ContainerHooks = {
+  // A notification, not a mechanism: `source` is the navigation for a routed
+  // activation and a string for a manual one. The activation itself is driven
+  // by ActivationRequest.onRootReady.
+  afterrootready: AsyncSeriesBailHook<
+    { source: string | RouterNavigation },
+    void
+  >;
+};
+
+container.hooks.afterrootready.tapPromise("any", ({ source }) => {});
+```
+
+## Lifecycle
+
+Lifecycle hooks have two roles:
+
+- **bail hooks** (`bootstrap`/`mount`/`unmount`/`update`) orchestrate a stage and may take over its default implementation;
+- `before*` / `after*` / `*error` hooks are notifications.
+
+Functional decisions belong to the app hooks (below), not to lifecycle hooks.
+
+A bail hook can return `SKIP_DEFAULT_LIFECYCLE` to fully replace the stage:
+
+```ts
+import { SKIP_DEFAULT_LIFECYCLE } from "haploid";
+
+app.lifecycle.hooks.mount.tapPromise("MyPlugin", async () => {
+  await myOwnMount();
+
+  return SKIP_DEFAULT_LIFECYCLE;
+});
+```
+
+Returning any other non-undefined value keeps the historical lenient behaviour (the stage is considered handled).
+
+`lifecycle.fns.call` takes an options object:
+
+```ts
+app.lifecycle.fns.call("mount", customProps, {
+  allowUndefined: true,
+  onEach: (index, total) => {},
+});
+```
+
+## App
+
+Registrable events include `statechange`, `beforeload`/`afterload`/`loaderror`, `beforestart`/`afterstart`/`starterror`, `beforestop`/`afterstop`/`stoperror`, `beforeupdate`/`afterupdate`/`updateerror`, `beforeunload`/`afterunload`.
+
+App hooks (functional decisions):
+
+```ts
+type AppHooks = {
+  encounterUnmountFailure: SyncBailHook<void, { ignore: boolean } | void>;
+  encounterLoadingSourceCodeFailure: SyncBailHook<
+    void,
+    { retry: boolean; count: number } | void
+  >;
+  waitForLoadingOrBootstrappingWhenStop: SyncBailHook<
+    void,
+    { wait: boolean } | void
+  >;
+  resolveAssets: AsyncSeriesBailHook<
+    void,
+    {
+      scripts: ScriptNode[];
+      styles: StyleNode[];
+      // The fields the entry resolved, when it has them:
+      presetHeadHTML?: string;
+      presetBodyHTML?: string;
+      title?: string;
+      baseURI?: string;
+      lastModified?: string;
+      jsExportType?: JSExportType;
+    } | void
+  >;
+  resolveEnvVariables: AsyncSeriesWaterfallHook<
+    Record<string, unknown>,
+    Record<string, unknown>
+  >;
+};
+```
+
+## Writing a plugin
+
+```ts
+function createMyPlugin() {
+  return ({ app, debug }: { app: AppAPI<unknown, unknown>; debug: Logger }) => {
+    app.hooks.afterstart.tapPromise("MyPlugin", async () => {
+      // runs every time the app starts
+    });
+
+    app.lifecycle.hooks.beforemount.tap("MyPlugin", () => {
+      // notification only
+    });
+  };
+}
+
+container.registerApps(
+  [{ name: "foo", activeWhen: "/foo", lifecycle }],
+  [["MyPlugin", createMyPlugin()]],
+);
+```
+
+Plugins run in registration order; both user plugins and the built-in set participate in the same queues.

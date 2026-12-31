@@ -1,0 +1,162 @@
+---
+title: Getting started
+description: Install haploid, create a container, register an application, and watch it mount.
+---
+
+## Installation
+
+Requires **Node ≥ 22** — the version haploid itself requires — and basic
+knowledge of git, npm and browser APIs such as `document`, `history` and
+`localStorage`.
+
+```bash
+npm i haploid --save
+```
+
+Or load the UMD build directly from a CDN — pin the version to the one your
+project uses, otherwise you run code that may not match these docs:
+
+```html
+<script src="https://unpkg.com/haploid@2.1.0/dist/haploid.umd.min.js"></script>
+```
+
+## Create the host page
+
+A container mounts applications into a **root element**, so that element has to
+exist before any application is activated. Create `index.html`:
+
+```html
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>haploid demo</title>
+  </head>
+  <body>
+    <!-- The root element the container mounts into. It must exist beforehand. -->
+    <div class="content"></div>
+    <script src="https://unpkg.com/haploid@2.1.0/dist/haploid.umd.min.js"></script>
+    <script src="./main.js"></script>
+  </body>
+</html>
+```
+
+## Register an application
+
+`registerApp` takes one application definition. An **object entry** hands the
+lifecycle functions over directly and skips fetching anything, so the example
+below needs no deployed application at all:
+
+```js
+// main.js
+const router = new haploid.RouterContainer({
+  name: "content",
+  root: ".content",
+});
+
+router.registerApp({
+  name: "foo",
+  activeWhen: "#/foo",
+  lifecycle: {
+    mount: async ({ domElement }) => {
+      domElement.innerHTML = "<h1>Hello from foo</h1>";
+    },
+    unmount: async ({ domElement }) => {
+      domElement.innerHTML = "";
+    },
+  },
+});
+```
+
+`domElement` is the application's own root element, already mounted into the
+container's root.
+
+An **URL entry** points at a deployed application instead:
+
+```ts
+router.registerApp({
+  name: "foo",
+  entry: "https://foo.com/entry.html",
+  activeWhen: "#/foo",
+});
+```
+
+The entry must be reachable from the browser — a cross-origin entry needs CORS
+headers. Give it an explicit suffix (`.html`, `.json`, `.js`) so haploid does
+not have to guess the format from the response. Entries can be HTML, JSON
+(assets map) or JS, and the module format can be `global`, `umd`, `esm` or
+`module`.
+
+## Start the container
+
+A `RouterContainer` does nothing until you call `run()`:
+
+```js
+router.run();
+```
+
+Without it the container registers no route listener at all: the page stays
+silent — no error, nothing happens.
+
+## What you should see
+
+Serve the folder over HTTP, because the router matches against the URL and
+`file://` will not do:
+
+```bash
+npx serve .
+# or: python3 -m http.server 3000
+```
+
+Then open [http://localhost:3000/#/foo](http://localhost:3000/#/foo). The
+container activates the application and mounts it into `.content`, which now
+holds the `Hello from foo` heading.
+
+If your application uses history routing (no `#` in the address), write
+`activeWhen: "/foo"` instead and let your server fall back to `index.html` for
+unknown paths.
+
+## If nothing happens
+
+- **The page stays blank.** `run()` was not called, or the address does not
+  match `activeWhen`. `router.diagnostics` lists the last decisions and the
+  state of every application.
+- **`Cannot find rootDOM .content`.** The root element does not exist. It has
+  to be in the HTML before an application is activated.
+- **The entry fails to load.** The URL is unreachable, the response format was
+  not recognised, or a cross-origin request was blocked. `router.diagnostics`
+  and the browser's network panel tell you which. See also
+  [the FAQ](/en/advanced/faq) and [timeouts](/en/advanced/timeouts).
+
+## The two built-in containers
+
+haploid supports **multi-instances**: a _Container_ is one instance, and it
+mounts into a root element of its own. The same element cannot host two
+containers — passing an `Element` fails immediately, a selector is resolved
+when an application activates.
+
+```ts
+import { ManualContainer, RouterContainer } from "haploid";
+
+// Two instances, two root elements. ManualContainer is triggered by
+// activateApp(name); RouterContainer follows the URL and needs run().
+const manual = new ManualContainer({ name: "sidebar", root: ".sidebar" });
+const router = new RouterContainer({ name: "content", root: ".content" });
+```
+
+Both share the same registration and lifecycle. They differ in the trigger, and
+`RouterContainer` adds routing options of its own: `activeWhen` is required for
+every application, and the container itself takes `fallbackUrl` and
+`cancelActivateApp`. A [custom container](/en/advanced/custom-container) can
+implement other triggers.
+
+## What happens on navigation
+
+1. The container resolves the entry into scripts/styles and normalises them into nodes.
+2. It stops the previously mounted apps, then starts the winner.
+3. Every stage is bounded by [timeouts](/en/advanced/timeouts), and stale activations yield to newer ones through [directive arbitration](/en/guide/principle/concurrent-scheduling).
+
+## Next steps
+
+- [Register apps](/en/guide/register-app)
+- [Migrate from single-spa](/en/guide/migration-from-single-spa)

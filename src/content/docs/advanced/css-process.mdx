@@ -1,33 +1,29 @@
 ---
-title: CSS processing
-description: "How haploid rewrites asset URLs in sub-app styles and what it cannot process."
+title: CSS 处理
+description: "haploid 如何重写子应用样式中的资源地址，以及它的处理边界。"
 ---
 
-import { Aside } from "@astrojs/starlight/components";
+与多数微前端框架一样，haploid 通过创建 `<style>` 元素加载子应用 CSS。过程中会：
 
-Like most micro-frontend frameworks, haploid loads the sub-app's CSS by creating a `<style>` element. During this process it:
+- 按 `urlRewrite()` 重写字体、图片等引用；
+- 移除 `@charset` 声明。
 
-- rewrites references (fonts, images…) according to `urlRewrite()`;
-- strips `@charset` statements.
+> **注意**：不建议使用 `@import`——被导入的 CSS 不会经过 haploid 处理。
 
-<Aside type="caution">
-  Avoid `@import`: imported CSS is not processed by haploid.
-</Aside>
+## 两种处理策略
 
-## Two processing strategies
-
-**Browser parsing** (default) uses the browser's own CSS engine (`document.querySelector('style').sheet.rules`). Pros: best parsing fidelity, accurate rule types and selectors. Cons: rule content cannot be parsed further, rules get merged, and ambiguous shorthands can be destructive:
+**浏览器解析**（默认）借助浏览器 CSS 引擎（`style.sheet.rules`）：解析保真度最好、规则类型与选择器准确；但无法进一步解析规则内容，且会合并规则，遇到歧义写法可能有破坏性：
 
 ```css
-/* input */
+/* 输入 */
 #content {
   background: var(--color);
   background-repeat: no-repeat;
 }
-/* browser normalised it into longhands, breaking var() usage */
+/* 浏览器归一化为长属性，破坏 var() 用法 */
 ```
 
-**Pure string matching** (`dropURLFixInCSSByStyleSheet: true`) avoids that normalisation; enable it if your styles depend on such shorthands.
+**纯字符串匹配**（`dropURLFixInCSSByStyleSheet: true`）避免上述归一化；当你的样式依赖此类缩写时必须启用：
 
 ```ts
 container.registerApp({
@@ -38,4 +34,4 @@ container.registerApp({
 });
 ```
 
-Prefer writing unambiguous CSS; use the fallback only when compatibility requires it.
+推荐书写无歧义的 CSS；仅在兼容性需要时使用回退开关。

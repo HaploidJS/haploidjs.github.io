@@ -1,0 +1,51 @@
+---
+title: Timeouts
+description: Per-stage time budgets and the recovery hooks that decide between retrying a load and giving up.
+---
+
+Every stage has its own budget; failures surface through events instead of hanging forever.
+
+| Stage               | Option               |
+| ------------------- | -------------------- |
+| Loading source code | `timeouts.load`      |
+| `bootstrap`         | `timeouts.bootstrap` |
+| `mount`             | `timeouts.mount`     |
+| `update`            | `timeouts.update`    |
+| `unmount`           | `timeouts.unmount`   |
+
+```ts
+container.registerApp({
+  name: "foo",
+  entry: "https://cdn.example.com/foo.json",
+  activeWhen: "/foo",
+  lifecycle,
+  timeouts: {
+    load: 5000,
+    bootstrap: 4000,
+    mount: 3000,
+    update: 3000,
+    unmount: 3000,
+  },
+});
+```
+
+## Recovery
+
+A loading failure can be retried from a plugin hook:
+
+```ts
+let failures = 0;
+
+// The hook takes no argument: return whether to retry the load.
+app.hooks.encounterLoadingSourceCodeFailure.tap("Retry", () => {
+  failures += 1;
+  return { retry: failures < 3 };
+});
+```
+
+The built-in `RetryLoadingSourceCodePlugin` already does this: tune it with
+`maxLoadRetryTimes` and `loadRetryTimeout` (see [Restorability](/en/advanced/restorability)).
+
+Other stages are terminal: the app enters `SKIP_BECAUSE_BROKEN`, which refuses to start again; recover by destroying and re-registering the application, or by rebuilding the container.
+
+Failures are always surfaced through the `loaderror` / `starterror` / `stoperror` / `updateerror` events.

@@ -1,65 +1,150 @@
 ---
-title: Getting started
-description: Install haploid, create your first container, and register applications in five minutes.
+title: 快速上手
+description: 安装 haploid、创建容器、注册一个子应用，并看着它挂载成功。
 ---
 
-import { Aside } from "@astrojs/starlight/components";
+## 安装
 
-<Aside type="note">
-  Assumes basic knowledge of git, npm, TypeScript, and browser APIs such as
-  `document`, `history` and `localStorage`.
-</Aside>
-
-## Installation
+需要 **Node ≥ 22**——haploid 自身要求的版本——并假定你已掌握 git、npm，以及
+`document`、`history`、`localStorage` 等浏览器 API。
 
 ```bash
 npm i haploid --save
-# or: yarn add haploid / pnpm add haploid
+# 或：yarn add haploid / pnpm add haploid
 ```
 
-Or load it directly from a CDN (UMD):
+也可以通过 CDN 直接引入（UMD）——请把版本钉在你项目实际使用的那一个，否则你跑
+的代码可能与本文档不一致：
 
 ```html
-<script src="//unpkg.com/haploid@latest/dist/haploid.umd.min.js"></script>
+<script src="https://unpkg.com/haploid@2.1.0/dist/haploid.umd.min.js"></script>
 ```
 
-## Create the host application
+## 创建宿主页面
 
-haploid supports **multi-instances**: a _Container_ represents one instance and locks a unique DOM mount point.
+容器把子应用挂载到一个**根元素**上，所以这个元素必须在任何应用被激活之前就存在。
+新建 `index.html`：
+
+```html
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>haploid demo</title>
+  </head>
+  <body>
+    <!-- 容器挂载的根元素，必须先存在 -->
+    <div class="content"></div>
+    <script src="https://unpkg.com/haploid@2.1.0/dist/haploid.umd.min.js"></script>
+    <script src="./main.js"></script>
+  </body>
+</html>
+```
+
+## 注册子应用
+
+`registerApp` 接收一个子应用定义。**对象式入口**直接交给它生命周期函数、完全
+跳过下载，所以下面这个例子不需要你先部署任何子应用：
+
+```js
+// main.js
+const router = new haploid.RouterContainer({
+  name: "content",
+  root: ".content",
+});
+
+router.registerApp({
+  name: "foo",
+  activeWhen: "#/foo",
+  lifecycle: {
+    mount: async ({ domElement }) => {
+      domElement.innerHTML = "<h1>Hello from foo</h1>";
+    },
+    unmount: async ({ domElement }) => {
+      domElement.innerHTML = "";
+    },
+  },
+});
+```
+
+`domElement` 是这个子应用自己的根元素，已经被挂进容器的根元素里了。
+
+**URL 入口**则指向一个已经部署好的子应用：
+
+```ts
+router.registerApp({
+  name: "foo",
+  entry: "https://foo.com/entry.html",
+  activeWhen: "#/foo",
+});
+```
+
+入口必须能被浏览器访问到——跨域入口需要 CORS 头。给它一个明确的后缀
+（`.html`、`.json`、`.js`），haploid 就不必靠响应内容去猜格式。入口支持 HTML /
+JSON（assets map）/ JS，模块格式支持 `global` / `umd` / `esm` / `module`。
+
+## 启动容器
+
+`RouterContainer` 在你调用 `run()` 之前什么都不做：
+
+```js
+router.run();
+```
+
+不调用它，容器根本不会注册路由监听：页面一片死寂——没有报错，什么都不会发生。
+
+## 你应该看到什么
+
+用 HTTP 把这个目录伺服起来，因为路由器是拿 URL 做匹配的，`file://` 不行：
+
+```bash
+npx serve .
+# 或：python3 -m http.server 3000
+```
+
+然后打开 [http://localhost:3000/#/foo](http://localhost:3000/#/foo)。容器会激活
+子应用并把它挂载进 `.content`，里面就是 `Hello from foo` 这行标题。
+
+如果你的应用用 history 路由（地址里没有 `#`），把 `activeWhen` 写成
+`"/foo"`，并让服务器对未知路径回退到 `index.html`。
+
+## 如果什么都没发生
+
+- **页面一片空白。** 没调用 `run()`，或者地址与 `activeWhen` 对不上。
+  `router.diagnostics` 会列出最近的决策和每个应用的状态。
+- **`Cannot find rootDOM .content`。** 根元素还不存在——它必须在应用被激活之前
+  就在 HTML 里。
+- **入口加载失败。** URL 不可达、响应格式没被识别，或跨域请求被拦。查
+  `router.diagnostics` 和浏览器的网络面板就能分辨；也可以看
+  [常见问题](/advanced/faq) 与[超时](/advanced/timeouts)。
+
+## 内置的两种容器
+
+haploid 支持**多实例**：一个容器（Container）是一个实例，它挂载到自己专属的根
+元素上。同一个元素不能同时挂两个容器——传 `Element` 时会立即报错，传选择器时
+则在应用被激活时才解析。
 
 ```ts
 import { ManualContainer, RouterContainer } from "haploid";
 
+// 两个实例、两个根元素。ManualContainer 由 activateApp(name) 触发；
+// RouterContainer 跟随 URL，需要调用 run()。
 const manual = new ManualContainer({ name: "sidebar", root: ".sidebar" });
 const router = new RouterContainer({ name: "content", root: ".content" });
 ```
 
-Two built-in containers exist: `ManualContainer` (you call `activateApp(name)`) and `RouterContainer` (activation follows the URL; call `run()`). The trigger is the only difference — a custom container can implement other triggers.
+两者共享同一套注册与生命周期。区别在触发方式，以及 `RouterContainer` 独有的
+路由选项：每个子应用都必须给 `activeWhen`，容器自身还有 `fallbackUrl` 与
+`cancelActivateApp`。[自定义容器](/advanced/custom-container)可以实现其它
+触发机制。
 
-## Register applications
+## 导航发生时
 
-Registration mirrors single-spa, including `customProps` and `activeWhen`:
+1. 容器将入口解析为脚本/样式资源并归一化为节点。
+2. 停掉先前挂载的应用，启动胜出者。
+3. 每个阶段都受[超时](/advanced/timeouts)约束，过期激活会通过[指令仲裁](/guide/principle/concurrent-scheduling)让位于更新的请求。
 
-```ts
-router.registerApps<{ username: string }>([
-  {
-    name: "foo",
-    entry: "https://foo.com/entry",
-    activeWhen: "/foo",
-    customProps: { username: "jake" },
-  },
-]);
-```
+## 下一步
 
-Entries can be HTML, JSON (assets map) or JS, and the module format can be `global`, `umd`, `esm` or `module`.
-
-## What happens on navigation
-
-1. The container resolves the entry into scripts/styles and normalises them into nodes.
-2. It stops the previously mounted apps, then starts the winner.
-3. Every stage is bounded by [timeouts](/advanced/timeouts), and stale activations yield to newer ones through directive arbitration.
-
-## Next steps
-
-- [Migrate from single-spa](/guide/migration-from-single-spa)
-- [Register apps](/guide/register-app)
+- [注册应用](/guide/register-app)
+- [从 single-spa 迁移](/guide/migration-from-single-spa)

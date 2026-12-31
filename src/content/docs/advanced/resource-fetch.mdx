@@ -1,13 +1,13 @@
 ---
-title: Resource fetching
-description: "Request options for entry and static resources, per app or per resource type."
+title: 资源抓取
+description: "入口与静态资源的请求参数，可按应用或按资源类型设置。"
 ---
 
-The host usually loads a sub-app in two serial stages, each with its own request parameters.
+主应用加载子应用通常分两个串行阶段，各自可设置请求参数。
 
-## Entry
+## 加载入口
 
-Use `entry.requestInit`:
+使用 `entry.requestInit`：
 
 ```ts
 container.registerApp({
@@ -21,9 +21,9 @@ container.registerApp({
 });
 ```
 
-## Static resources
+## 加载静态资源
 
-Use `fetchResourceOptions` for scripts/styles:
+使用 `fetchResourceOptions`：
 
 ```ts
 container.registerApp({
@@ -35,7 +35,7 @@ container.registerApp({
 });
 ```
 
-Or decide per URL:
+也可以按 URL 决定：
 
 ```ts
 fetchResourceOptions: (src: string): RequestInit => ({
@@ -43,34 +43,31 @@ fetchResourceOptions: (src: string): RequestInit => ({
 }),
 ```
 
-Retries are covered separately by [restorability](/advanced/restorability).
+重试策略见[可恢复性](/advanced/restorability)。
 
-## Shared dependencies
+## 共享依赖
 
-Apps usually ship their own copy of a vendor library. To share one copy, the app's build must
-externalize it, and the host declares how to get it:
+应用通常各自打包一份 vendor 库。要共享同一份，应用构建时需要把它 externalize，宿主再声明怎么拿：
 
 ```ts
 new RouterContainer({
   name: "root",
   root: "#app",
   externals: {
-    // loaded once for the whole host, then handed to every app
+    // 整个宿主只加载一次，然后交给每个应用
     react: { src: "https://cdn.example.com/react.js", global: "React" },
-    // or a value the host already has
+    // 或者宿主已有的值
     "my-lib": window.MyLib,
   },
 });
 ```
 
-- The script is fetched and evaluated **once**, however many apps, containers or bundles of
-  haploid ask for it.
-- Every app of the container gets it merged into its `externals`; an app can override a key
-  with its own `externals`.
-- An app's UMD entry receives it through `require("react")`.
-- If the script does not expose the declared global, the load fails with an error naming it.
+- 无论多少个应用、容器或 haploid bundle 请求，脚本只**抓取并执行一次**。
+- 容器里每个应用的 `externals` 都会合并这一份；应用可以用自己的 `externals` 覆盖某个键。
+- 应用的 UMD 入口通过 `require("react")` 拿到它。
+- 脚本没有暴露声明的 global 时，加载会以一条点名的错误失败。
 
-Without the container option, declare it per app:
+不放在容器上、而是按应用声明也可以：
 
 ```ts
 container.registerApp({

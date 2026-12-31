@@ -1,13 +1,13 @@
 ---
-title: Plugins
-description: "tapable-based extension points: container events, lifecycle and app hooks, and custom plugins."
+title: 插件机制
+description: "基于 tapable 的扩展点：容器事件、生命周期与应用钩子，以及自定义插件。"
 ---
 
-haploid reuses webpack's [tapable](https://github.com/webpack/tapable) model for extensibility. Internals such as entry loading, preload and keep-alive are themselves implemented as plugins.
+haploid 复用 webpack 的 [tapable](https://github.com/webpack/tapable) 模型做扩展，入口加载、预加载、保活等内部能力本身也是插件。
 
-## Container
+## 容器
 
-Registrable events:
+可注册事件：
 
 ```ts
 interface ContainerEvent {
@@ -28,13 +28,12 @@ container.once("destroying", () => {});
 container.off("appactivating", handler);
 ```
 
-Container hook:
+容器钩子：
 
 ```ts
 type ContainerHooks = {
-  // A notification, not a mechanism: `source` is the navigation for a routed
-  // activation and a string for a manual one. The activation itself is driven
-  // by ActivationRequest.onRootReady.
+  // 通知型，不是机制：`source` 在路由激活时是导航，在手动激活时是字符串。
+  // 激活本身由 ActivationRequest.onRootReady 推进。
   afterrootready: AsyncSeriesBailHook<
     { source: string | RouterNavigation },
     void
@@ -44,30 +43,22 @@ type ContainerHooks = {
 container.hooks.afterrootready.tapPromise("any", ({ source }) => {});
 ```
 
-## Lifecycle
+## 生命周期
 
-Lifecycle hooks have two roles:
+生命周期钩子分两类：bail 钩子（`bootstrap`/`mount`/`unmount`/`update`）负责编排阶段、可接管默认实现；`before*`/`after*`/`*error` 为通知型。功能性决策请放在应用钩子上。
 
-- **bail hooks** (`bootstrap`/`mount`/`unmount`/`update`) orchestrate a stage and may take over its default implementation;
-- `before*` / `after*` / `*error` hooks are notifications.
-
-Functional decisions belong to the app hooks (below), not to lifecycle hooks.
-
-A bail hook can return `SKIP_DEFAULT_LIFECYCLE` to fully replace the stage:
+bail 钩子可返回哨兵 `SKIP_DEFAULT_LIFECYCLE` 完全接管该阶段：
 
 ```ts
 import { SKIP_DEFAULT_LIFECYCLE } from "haploid";
 
 app.lifecycle.hooks.mount.tapPromise("MyPlugin", async () => {
   await myOwnMount();
-
   return SKIP_DEFAULT_LIFECYCLE;
 });
 ```
 
-Returning any other non-undefined value keeps the historical lenient behaviour (the stage is considered handled).
-
-`lifecycle.fns.call` takes an options object:
+`lifecycle.fns.call` 接收选项对象：
 
 ```ts
 app.lifecycle.fns.call("mount", customProps, {
@@ -76,11 +67,11 @@ app.lifecycle.fns.call("mount", customProps, {
 });
 ```
 
-## App
+## 应用
 
-Registrable events include `statechange`, `beforeload`/`afterload`/`loaderror`, `beforestart`/`afterstart`/`starterror`, `beforestop`/`afterstop`/`stoperror`, `beforeupdate`/`afterupdate`/`updateerror`, `beforeunload`/`afterunload`.
+应用事件包含 `statechange`、`beforeload/afterload/loaderror`、`beforestart/afterstart/starterror`、`beforestop/afterstop/stoperror`、`beforeupdate/afterupdate/updateerror`、`beforeunload/afterunload`。
 
-App hooks (functional decisions):
+应用钩子（功能性决策）：
 
 ```ts
 type AppHooks = {
@@ -98,7 +89,7 @@ type AppHooks = {
     {
       scripts: ScriptNode[];
       styles: StyleNode[];
-      // The fields the entry resolved, when it has them:
+      // 入口解析出的字段（有的话）：
       presetHeadHTML?: string;
       presetBodyHTML?: string;
       title?: string;
@@ -114,17 +105,17 @@ type AppHooks = {
 };
 ```
 
-## Writing a plugin
+## 编写插件
 
 ```ts
 function createMyPlugin() {
-  return ({ app, debug }: { app: AppAPI<unknown, unknown>; debug: Logger }) => {
+  return ({ app, debug }) => {
     app.hooks.afterstart.tapPromise("MyPlugin", async () => {
-      // runs every time the app starts
+      // 每次启动后执行
     });
 
     app.lifecycle.hooks.beforemount.tap("MyPlugin", () => {
-      // notification only
+      // 仅通知
     });
   };
 }
@@ -135,4 +126,4 @@ container.registerApps(
 );
 ```
 
-Plugins run in registration order; both user plugins and the built-in set participate in the same queues.
+插件按注册顺序执行，用户插件与内置插件共享同一队列。

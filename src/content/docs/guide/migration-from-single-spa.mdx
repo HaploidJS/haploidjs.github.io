@@ -1,19 +1,19 @@
 ---
-title: Migrate from single-spa
-description: Reuse your single-spa lifecycle wrappers while replacing the container; what changes and what you gain.
+title: 从 single-spa 迁移
+description: 复用现有 single-spa 生命周期包装，替换容器层；变化点与新增能力。
 ---
 
-haploid implements the single-spa lifecycle contract, so existing `single-spa-vue` / `single-spa-react` wrappers keep working. Migration is mostly about the container.
+haploid 实现了 single-spa 的生命周期契约，现有 `single-spa-vue` / `single-spa-react` 包装可以继续复用，迁移主要集中在容器层。
 
-## Lifecycle mapping
+## 生命周期映射
 
-| single-spa                        | haploid                             |
-| --------------------------------- | ----------------------------------- |
-| `bootstrap` / `mount` / `unmount` | same names on `app.lifecycle.hooks` |
-| custom props update               | `update`                            |
-| `unloadApplication`               | destroy and re-register (ADR-0010)  |
+| single-spa                        | haploid                          |
+| --------------------------------- | -------------------------------- |
+| `bootstrap` / `mount` / `unmount` | `app.lifecycle.hooks` 上同名钩子 |
+| custom props 更新                 | `update`                         |
+| `unloadApplication`               | 销毁后重新注册（见 ADR-0010）    |
 
-## Replace the container
+## 替换容器
 
 ```ts
 // single-spa
@@ -38,17 +38,17 @@ container.registerApps([
 container.run();
 ```
 
-Use `ManualContainer.activateApp(name)` when activation is driven by your own logic. Note that `AppAPI` intentionally does not expose `start`/`stop`/`unload`; those live on the internal `App` used by containers (ADR-0007).
+激活逻辑由自己掌控时使用 `ManualContainer.activateApp(name)`。注意 `AppAPI` 刻意不暴露 `start`/`stop`/`unload`，这些方法位于容器使用的内部 `App` 上（见 ADR-0007）。
 
-## What you gain
+## 获得的增强
 
-- **Concurrent scheduling** with unique activation generations instead of a serial queue.
-- **Async navigation cancelation** and **router dead-loop detection**.
-- **Preload**, **keep-alive**, and per-stage [timeouts](/advanced/timeouts).
-- Richer entries: HTML / JSON(assetsMap) × `global` / `umd` / `esm` / `module`.
+- **并发调度**：唯一激活代际，取代单队列串行。
+- **异步导航取消**与**路由死循环检测**。
+- **预加载**、**保活**与分阶段**超时**。
+- 更丰富的入口：HTML / JSON(assetsMap) × `global` / `umd` / `esm` / `module`。
 
-## Caveats
+## 注意事项
 
-- `RouterContainer` patches `history.pushState/replaceState` and captures routing listeners; destroy the container (`container.destroy()`) before handing the host window over (ADR-0008).
-- Global-style scripts must assign a **new** global property, matching single-spa's global export expectation.
-- Failed apps enter `SKIP_BECAUSE_BROKEN`, which refuses to restart; recover by re-registering, or retry loads through `encounterLoadingSourceCodeFailure` (ADR-0010).
+- `RouterContainer` 会劫持 `history.pushState/replaceState` 并捕获路由监听器；宿主窗口易主前销毁容器（`container.destroy()`，见 ADR-0008）。
+- global 类型脚本需要在全局对象上**新增**属性，与 single-spa global 导出类型的预期一致。
+- 失败的应用会进入 `SKIP_BECAUSE_BROKEN` 且拒绝再次启动；通过重新注册恢复，或使用 `encounterLoadingSourceCodeFailure` 重试加载（ADR-0010）。

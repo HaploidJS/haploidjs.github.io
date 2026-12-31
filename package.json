@@ -6,8 +6,9 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
+    "prebuild": "node scripts/build-badges.mjs",
     "build": "astro build",
-    "postbuild": "node scripts/generate-redirects.mjs && node scripts/build-changelog.mjs",
+    "postbuild": "node scripts/generate-redirects.mjs && node scripts/build-changelog.mjs && node scripts/build-api-index.mjs",
     "preview": "astro preview",
     "format": "prettier --write .",
     "test": "node --test 'scripts/*.test.mjs'",

@@ -5,4 +5,6 @@ dist
 pagefind
 package.json
 package-lock.json
+.claude
+.impeccable
 scripts/vendor

@@ -1,11 +1,11 @@
 ---
-title: CDN scheduling
-description: "Switching CDN domains at runtime with urlRewrite, plus sandbox-aware public path setup."
+title: CDN 调度
+description: "用 urlRewrite 在运行时切换 CDN 域名，以及沙箱场景下的 public path 配置。"
 ---
 
-**CDN scheduling** is the ability to dynamically switch the domain serving your static resources on a CDN — to react to failures or balance load.
+**CDN 调度**指动态切换承载静态资源的 CDN 域名，以应对突发故障并实现负载均衡。
 
-The simplest server-side version is a text substitution of the domain in HTML. With incremental downloads, JS also needs to know the new domain; one classic trick is an inline variable in the HTML:
+最简单的服务端实现是把 HTML 中引用静态资源的域名做文本替换。为应对增量下载，JS 也需要知道新域名，常见做法是在 HTML 内联变量：
 
 ```html
 <script>
@@ -13,7 +13,7 @@ The simplest server-side version is a text substitution of the domain in HTML. W
 </script>
 ```
 
-Under micro-frontend, haploid gives you a single knob per sub-app: `urlRewrite`.
+在微前端下，haploid 为每个子应用提供唯一开关：`urlRewrite`。
 
 ```ts
 container.registerApp({
@@ -26,16 +26,16 @@ container.registerApp({
 });
 ```
 
-## Making the sub-app aware
+## 让子应用感知前缀
 
-Without a sandbox, read the prefix from the global:
+未开启沙箱时直接读取全局：
 
 ```js
 // set-public-path.js
 __webpack_public_path__ = window.__cdn_prefix + "/static/";
 ```
 
-With a sandbox, either let `__cdn_prefix` escape explicitly, or inject it as an env variable:
+开启沙箱时，要么显式放行 `__cdn_prefix`，要么注入为环境变量：
 
 ```ts
 container.registerApp({

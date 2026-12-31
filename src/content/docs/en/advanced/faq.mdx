@@ -1,0 +1,42 @@
+---
+title: FAQ
+description: "Frequently asked questions about CSS isolation, sandboxes and debugging."
+---
+
+## Is CSS isolation supported?
+
+Not as a built-in guarantee. Sub-app CSS still has to follow strict conventions, because selectors like `:root {}`, `:is(html) {}` or `:where(html) {}` escape any scoping scheme. Browsers do not parse selectors deeply enough for a safe generic rewrite. Options are shadow DOM per app, a class-prefix convention, or a build-time transform.
+
+## Can ESM be sandboxed?
+
+A module that **does not import anything** can: haploid turns it into a classic script and evaluates it while the shadow's globals are in place, so it sees the sandboxed `window` and not the host's. A module with an `import` (or `import.meta`, `export *`, a re-export) cannot - it is rejected with an error that says so. Bundled entries are usually import-free, so the common case works.
+
+> For both ESM and UMD, be cautious when enabling a sandbox for sub-apps you do not control (for example apps maintained by other teams).
+
+## How do I read execution logs?
+
+haploid uses [debug](https://github.com/debug-js/debug). In the browser console:
+
+```js
+localStorage.debug = "haploid(*):*";
+```
+
+Namespaces follow the component hierarchy (`haploid:app:foo`, `chrome:...`, `router:...`), so you can filter precisely.
+
+## Why did an activation not happen?
+
+Ask the container. `container.diagnostics` is a frozen snapshot of the last decisions and of what every app is doing:
+
+```js
+container.diagnostics.decisions; // newest first
+// { at, app, decision, duration, redirectUrl?, error? }
+// decision: activated | no-app | vetoed | redirected | superseded | failed
+
+container.diagnostics.apps; // { name, state, directive } for every registered app
+```
+
+`no-app` means nothing matched `activeWhen` (or the named app is not registered), `vetoed` means `cancelActivateApp` said no, `redirected` carries the url, `superseded` means a newer activation won, `failed` carries the error. Via the dev tool: `window.__HAPLOID_DEV_TOOL__.containers` holds every live container.
+
+## Where do errors surface?
+
+Every failing stage emits its own event (`loaderror`, `starterror`, `stoperror`, `updateerror`) plus `appactivateerror` at the container level. Nothing hangs silently: timeouts reject the corresponding start/stop promise.
